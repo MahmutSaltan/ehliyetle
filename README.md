@@ -1,6 +1,6 @@
-# Ehliyon
+# Ehliyetle
 
-Ehliyon: Ehliyet Sınavı 2027 uygulamasının destek ve yasal sayfaları.
+Ehliyetle: Ehliyet Sınavı 2027 uygulamasının destek ve yasal sayfaları.
 
 - [Destek ve sık sorulan sorular](https://mahmutsaltan.github.io/ehliyon-web/destek.html)
 - [Gizlilik Politikası](https://mahmutsaltan.github.io/ehliyon-web/gizlilik.html)
