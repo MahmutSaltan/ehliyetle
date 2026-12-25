@@ -440,15 +440,13 @@ export function kapiYap(yazi) {
 
 // ---------------------------------------------------------------- telefon
 
-/** Telefon: h = 4.1 birim. İki ekran arasında kayarak geçer (gecis 0..1). */
+/** Markasız, genel bir telefon (Apple, kendi cihazlarının 3B çizimine izin vermiyor). h = 4.1 birim. İki ekran arasında kayarak geçer (gecis 0..1). */
 export function telefonYap(bos) {
   const kok = new T.Group(), w = 1.888, h = 4.1, r = 0.29;
   const cerceve = new T.ExtrudeGeometry(yuvarlak(w + 0.05, h + 0.05, r + 0.03), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 5, curveSegments: 20 });
   cerceve.translate(0, 0, -0.17);
   kok.add(new T.Mesh(yumusat(cerceve), new T.MeshStandardMaterial({ color: 0x39454b, metalness: 0.85, roughness: 0.32 })));
   const on = new T.Mesh(new T.ShapeGeometry(yuvarlak(w + 0.075, h + 0.075, r + 0.04), 20), new T.MeshBasicMaterial({ color: 0x07090a })); on.position.z = 0.001; kok.add(on);
-  const tuslar = birlestir([[koy(kutu(0.05, 0.42, 0.07, 0.02, 1), w / 2 + 0.085, 0.75, -0.11), 0x39454b], [koy(kutu(0.05, 0.27, 0.07, 0.02, 1), -w / 2 - 0.085, 0.95, -0.11), 0x39454b], [koy(kutu(0.05, 0.27, 0.07, 0.02, 1), -w / 2 - 0.085, 0.6, -0.11), 0x39454b]]);
-  kok.add(new T.Mesh(tuslar, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.85, roughness: 0.32 })));
 
   const eg = new T.ShapeGeometry(yuvarlak(w, h, r), 24), ep = eg.attributes.position, eu = eg.attributes.uv;
   for (let i = 0; i < ep.count; i++) eu.setXY(i, ep.getX(i) / w + 0.5, ep.getY(i) / h + 0.5);
@@ -466,7 +464,6 @@ export function telefonYap(bos) {
       }`,
   });
   const e = new T.Mesh(eg, ekran); e.position.z = 0.004; kok.add(e);
-  const ada = new T.Mesh(new T.ShapeGeometry(yuvarlak(w * 0.3, w * 0.088, w * 0.0439), 16), new T.MeshBasicMaterial({ color: 0x000000 })); ada.position.set(0, h / 2 - w * 0.079, 0.007); kok.add(ada);
   return { kok, ekran, w, h };
 }
 

@@ -9,7 +9,7 @@ const uc = kok.classList.contains('uc');
 // ---------------------------------------------------------------- ilerleme çubuğu
 const rota = $('rota'), liste = rota.querySelector('ol');
 liste.innerHTML = duraklar.map((d) => `<li><a href="#${d.id}"><span>${d.dataset.ad}</span></a></li>`).join('')
-  + `<div class="gecilen"></div><svg class="oto" viewBox="0 0 76 36" aria-hidden="true"><g transform="translate(76 0) scale(-1 1)"><path d="M4 26.5L3.2 21Q3 17.2 7.6 16.3L19.5 14.6Q25.5 8.4 31.5 6.9Q34 6.3 37 6.3L51 6.3Q57.5 6.3 61.5 10.2L66 14.6Q72.6 15.6 73.8 19.2L74 26Q74 28 72 28L6 28Q4 28 4 26.5Z" fill="#fff"/><path d="M21.6 14.4Q26.6 9.4 31.8 8.4L39.6 8.2V14.4ZM42.6 8.2H50.6Q55.8 8.4 59.4 11.6L62 14.4H42.6Z" fill="#2b414e"/><rect x="38" y="0" width="15" height="6" rx="1.6" fill="#ffc21a"/><circle cx="17" cy="27" r="7" fill="#10181c"/><circle cx="17" cy="27" r="3.6" fill="#d7dee2"/><circle cx="59" cy="27" r="7" fill="#10181c"/><circle cx="59" cy="27" r="3.6" fill="#d7dee2"/></g></svg><b class="ipucu">Kaydır, yola çıkalım</b>`;
+  + `<li class="gecilen" aria-hidden="true"></li><li class="oto" aria-hidden="true"><svg viewBox="0 0 76 36"><g transform="translate(76 0) scale(-1 1)"><path d="M4 26.5L3.2 21Q3 17.2 7.6 16.3L19.5 14.6Q25.5 8.4 31.5 6.9Q34 6.3 37 6.3L51 6.3Q57.5 6.3 61.5 10.2L66 14.6Q72.6 15.6 73.8 19.2L74 26Q74 28 72 28L6 28Q4 28 4 26.5Z" fill="#fff"/><path d="M21.6 14.4Q26.6 9.4 31.8 8.4L39.6 8.2V14.4ZM42.6 8.2H50.6Q55.8 8.4 59.4 11.6L62 14.4H42.6Z" fill="#2b414e"/><rect x="38" y="0" width="15" height="6" rx="1.6" fill="#ffc21a"/><circle cx="17" cy="27" r="7" fill="#10181c"/><circle cx="17" cy="27" r="3.6" fill="#d7dee2"/><circle cx="59" cy="27" r="7" fill="#10181c"/><circle cx="59" cy="27" r="3.6" fill="#d7dee2"/></g></svg></li><li class="ipucu">Kaydır, yola çıkalım</li>`;
 const noktalar = [...liste.querySelectorAll('a')], gecilen = liste.querySelector('.gecilen'), oto = liste.querySelector('.oto');
 
 // ---------------------------------------------------------------- kaydırma → P
@@ -100,6 +100,9 @@ if (uc) baslat().catch((e) => { console.error(e); kok.className = 'duz'; dunya =
 async function baslat() {
   const canvas = $('sahne'), dar = Math.min(innerWidth, innerHeight) < 700;
   let P = hesapla(scrollY); sayfa(P);
+  // dünya hazır olana kadar da yazılar kaydırmayı izlesin; giriş resmi yalnız yolun başında dursun
+  const afis = $('afis'), bekle = () => { P = hesapla(scrollY); sayfa(P); afis.style.opacity = 1 - sikis((P - 0.55) / 0.3); };
+  bekle(); addEventListener('scroll', bekle, { passive: true });
   const { dunyaKur } = await import('./dunya.js');
   dunya = await dunyaKur(canvas, { hafif: dar });
   let oran = Math.min(devicePixelRatio, dar ? 2 : 1.75);
@@ -122,6 +125,7 @@ async function baslat() {
     // yavaş cihazda çözünürlüğü kademe kademe düşür
     if (++kare > 40 && ham < 200) { yavas = yavas * 0.95 + ham * 0.05; if (yavas > 27 && oran > 1) { oran = Math.max(1, oran - 0.25); boyutla(); yavas = 16; kare = 0; } }
   };
+  removeEventListener('scroll', bekle);
   dunya.ciz(P, 0, fare); kok.classList.add('hazir'); requestAnimationFrame(adim);
-  dunya.arka.catch(console.error);
+  setTimeout(() => { afis.remove(); dunya.arka().catch(console.error); }, 800); // geçiş bitince
 }

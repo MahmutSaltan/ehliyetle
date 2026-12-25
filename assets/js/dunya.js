@@ -85,14 +85,24 @@ const gok = iz([
   [8, ...R('#fbb02e'), ...R('#ffd45e'), ...R('#fff0bd'), ...R('#17955f'), ...R('#fff0cb'), 3.0, 1.75, 0],
 ]);
 
+/** Uzun kurulumu böler: arada tarayıcı kaydırmaya ve dokunmaya cevap verir. */
+const nefes = () => new Promise((r) => { const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); r(); }; k.port2.postMessage(0); });
+
 export async function dunyaKur(canvas, { hafif = false } = {}) {
   const ren = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   ren.outputColorSpace = T.SRGBColorSpace;
   ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
   ren.autoClear = false;
+  ren.debug.checkShaderErrors = false; // gölgelendiricinin derlenmesini beklemeyi bırak, sayfa donmasın
 
-  const yuk = new T.TextureLoader();
-  const dk = async (ad, aniso = 8) => { const t = await yuk.loadAsync(G + ad + '.webp'); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(aniso, ren.capabilities.getMaxAnisotropy()); return t; };
+  // Resimler arka planda çözülür; tarayıcı yapamıyorsa bildik yolla yüklenir.
+  const resim = async (ad) => {
+    try {
+      const t = new T.Texture(await createImageBitmap(await (await fetch(G + ad)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+      t.flipY = false; t.needsUpdate = true; return t;
+    } catch { return new T.TextureLoader().loadAsync(G + ad); }
+  };
+  const dk = async (ad, aniso = 8) => { const t = await resim(ad + '.webp'); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(aniso, ren.capabilities.getMaxAnisotropy()); return t; };
   await Promise.all(['800 40px Sora', '700 40px Sora'].map((f) => document.fonts.load(f, 'ehliyetŞIİ')));
 
   // Yalnız ilk ekranın istedikleri beklenir; gerisi arkadan gelir.
@@ -109,6 +119,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
     const g = new T.PMREMGenerator(ren); sahne.environment = g.fromScene(s, 0.03).texture; g.dispose();
     sahne.environmentIntensity = 0.32;
   }
+
+  await nefes();
 
   // ---- gökyüzü
   const gokM = new T.ShaderMaterial({
@@ -183,6 +195,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   }
   coklu(yuvarlakAgac, agacM, L1, true, 90); coklu(servi, agacM, L2, true, 90);
 
+  await nefes();
+
   // tepeler: arabayla birlikte ağır ağır kayar
   const tepeler = new T.Group(), tepeM = mat(0x0a6243, { roughness: 1, envMapIntensity: 0 });
   for (const [x, z, w, h] of [[-95, -120, 70, 19], [-50, -150, 60, 13], [70, -130, 80, 21], [130, -110, 60, 16], [20, -170, 90, 10], [-140, -95, 60, 15]]) { const t = new T.Mesh(new T.SphereGeometry(1, 40, 20), tepeM); t.scale.set(w, h, 30); t.position.set(x, -1, z); tepeler.add(t); }
@@ -198,6 +212,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   // ---- araba ve Koni
   const araba = arabaYap(); sahne.add(araba.kok);
   const koni = koniYap(); sahne.add(koni.kok);
+
+  await nefes();
 
   // ---- 0: ışık ve ilk levha
   const isik = isikYap(); isik.kok.position.set(5.6, 0, -13); isik.kok.rotation.y = -0.12; sahne.add(isik.kok);
@@ -271,6 +287,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   }
   for (const m of [ampul, havuz, hale]) { m.frustumCulled = false; sahne.add(m); }
 
+  await nefes();
+
   // ---- 5: park yeri
   const cepM = mat(0x3a4a50, { roughness: 0.95, envMapIntensity: 0.3 });
   { const c = new T.Mesh(new T.PlaneGeometry(3.1, 40, 1, 20).rotateX(-Math.PI / 2), cepM); c.position.set(5.65, 0.004, -YUVA); c.receiveShadow = true; sahne.add(c); }
@@ -296,6 +314,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
     const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p), 90, 0.045, 6), izM); o.scale.y = 0.4; o.position.y = 0.02; sahne.add(o); izler.push(o);
   }
 
+  await nefes();
+
   // ---- 6 ve 7
   const bina = binaYap(); bina.position.set(12.6, 0, -BINA); bina.rotation.y = -0.5; sahne.add(bina);
   { const y = new T.Mesh(new T.PlaneGeometry(9, 12).rotateX(-Math.PI / 2), bankM); y.position.set(8.8, -0.02, -BINA + 1); y.receiveShadow = true; sahne.add(y); }
@@ -307,6 +327,8 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   const kr = [0xffc533, 0x34d684, 0xe2463b, 0x3f7ff0, 0xffffff, 0xff7a1a]; for (let i = 0; i < KN; i++) konf.setColorAt(i, new T.Color(kr[i % 6]));
   const patlat = (x, y, z, guc = 1) => { konf.visible = true; kp.forEach((k) => { const a = Math.random() * 6.28, h = 1 + Math.random() * 3.4; Object.assign(k, { t: -Math.random() * 0.14, x, y, z, vx: Math.cos(a) * h * guc, vz: Math.sin(a) * h * guc, vy: (4.5 + Math.random() * 5) * guc, r: Math.random() * 6, w: 4 + Math.random() * 8, om: 2.6 + Math.random() * 1.2 }); }); };
 
+  await nefes();
+
   // ---------------------------------------------------------------- ön sahne: telefon ve kartlar
   const on = new T.Scene(), onKam = new T.PerspectiveCamera(30, 1, 0.1, 50); onKam.position.z = 10;
   on.environment = sahne.environment; on.add(new T.AmbientLight(0xffffff, 1.2)); { const l = new T.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 5, 6); on.add(l); }
@@ -316,7 +338,7 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   const yer = new T.Group(); on.add(yer); // telefonla birlikte dönen kartlar
   const E = {}, K = {};
 
-  const arka = (async () => {
+  const arka = async () => {
     kemer = kemerYap(await dk('levhalar', 4));
     await Promise.all(['e-yol', 'e-ders', 'e-sonuc', 'e-kurs'].map(async (a) => { E[a] = await dk(a); }));
     const kart = async (ad, w, oran, arkaAd) => { const [o, r] = await Promise.all([dk(ad), arkaAd ? dk(arkaAd) : null]); const k = kartYap(o, w, oran, golge, r); k.visible = false; K[ad] = k; (arkaAd ? on : tel.kok).add(k); };
@@ -324,8 +346,12 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
       kart('p-kavsak', 1.95, 0.39), kart('p-kalp', 1.6, 0.4275), kart('p-xp', 0.72, 0.606), kart('p-dersders', 2.05, 0.697),
       kart('p-elif', 2.2, 0.19), kart('p-kart-on', 2.5, 1.0504, 'p-kart-arka'),
     ]);
-    await Promise.all(Object.values(E).map((t) => ren.initTexture(t)));
-  })();
+    // sonraki durakların malzemelerini ve resimlerini boş anlarda hazırla ki kaydırırken takılmasın
+    await Promise.all([ren.compileAsync(sahne, kam), ren.compileAsync(on, onKam)]);
+    const d = new Set(Object.values(E));
+    for (const s of [sahne, on]) s.traverse((o) => { const m = o.material; for (const t of [m?.map, m?.emissiveMap]) if (t) d.add(t); });
+    for (const t of d) { ren.initTexture(t); await nefes(); }
+  };
 
   // telefonun durakları: giriş ve çıkış aralığı, ekranlar, taşan kartlar [ad, x, y, z, dönüş, başla]
   const TEL = [
@@ -343,14 +369,14 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   };
 
   const v1 = new T.Vector3(), v2 = new T.Vector3(), rnk = new T.Color(), yesil = new T.Color(0x34d684), kirm = new T.Color(0xff4a3d), sonuk = new T.Color(0x14322a);
-  let oncekiS = 0, donus = 0, saat = 0, oncekiP = 0, bakis = 0, sevin = 0, giris = 0, sonLamba = -1;
+  let oncekiS = 0, donus = 0, saat = 0, oncekiP = 0, bakis = 0, sevin = 0, sonLamba = -1;
   const olaylar = {
     dogru() { sevin = 1.6; const p = araba.kok.position; patlat(p.x, 1.6, p.z, 0.95); },
     yanlis() { bakis = -1; },
   };
 
   function ciz(P, dt, fare) {
-    saat += dt; giris = Math.min(1, giris + dt / 1.1); sevin = Math.max(0, sevin - dt); bakis *= Math.exp(-dt * 1.6);
+    saat += dt; sevin = Math.max(0, sevin - dt); bakis *= Math.exp(-dt * 1.6);
     saatU.value = saat;
     const kY = kamYatay(P).slice(), kD = kamDikey(P), sh = kayYatay(P).slice(), shD = kayDikey(P);
     for (let i = 0; i < 7; i++) kY[i] = lerp(kY[i], kD[i], dik);
@@ -379,11 +405,11 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
     const bin = yum(P, 0.26, 0.5), in_ = yum(P, 7.12, 7.3), otur = bin * (1 - in_);
     v1.set(lerp(4.55, 4.2, dik), 0, -0.6); v2.set(lerp(4.7, -1.5, dik), 0, -(KAPI - 9) + 0.4);
     const dis = P < 4 ? v1 : v2;
-    const ko = koni.kok, bas = 1 - Math.pow(1 - giris, 3);
+    const ko = koni.kok;
     const c = Math.cos(aci), sn = Math.sin(aci), ox = -0.37 * c + 0.04 * sn, oz = 0.37 * sn + 0.04 * c;
     ko.position.set(lerp(dis.x, x + ox, otur), lerp(0, 1.06 + araba.sasi.position.y, otur) + Math.sin(otur * Math.PI) * 1.9, lerp(dis.z, -s + oz, otur));
     const ziplama = P > 7.3 ? Math.abs(Math.sin(saat * 4.2)) * 0.32 : sevin > 0 ? Math.abs(Math.sin(sevin * 9)) * 0.24 : 0;
-    ko.position.y += ziplama + (P < 0.26 ? (1 - bas) * 5 : 0);
+    ko.position.y += ziplama;
     ko.scale.setScalar(lerp(1.95, 0.66, otur));
     // arabada yola bakar; duraklarda dönüp sana bakar
     const don = clamp(Math.max(yum(P, 2.0, 2.1) * (1 - yum(P, 2.7, 2.78)) * 0.9, sevin > 0 ? 1 : 0, yum(P, 6.1, 6.2) * (1 - yum(P, 6.66, 6.74)) * 0.86, yum(P, 1.02, 1.1) * (1 - yum(P, 1.3, 1.4)) * 0.8), 0, 1);
@@ -483,5 +509,6 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
     }
   }
 
+  await ren.compileAsync(sahne, kam);
   return { ciz, boyut, olaylar, arka, lambaSayisi: () => sonLamba, YANLIS, ren };
 }

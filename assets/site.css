@@ -1,7 +1,7 @@
-@font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2")}
-@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Sora;font-weight:600 800;font-display:swap;src:url(fonts/sora-latin.woff2) format("woff2")}
+@font-face{font-family:Sora;font-weight:600 800;font-display:swap;src:url(fonts/sora-tr.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F}
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(fonts/inter-tr.woff2) format("woff2");unicode-range:U+011E-011F,U+0130,U+015E-015F,U+20BA}
 
 :root{
   --gece:#042a1e; --koyu:#063b29; --yesil:#0a6b47; --canli:#0d9259; --nane:#cff3e0; --kagit:#f3faf6; --beyaz:#fff;
@@ -28,7 +28,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .ust nav{display:flex;align-items:center;gap:4px;font:600 15px/1 var(--sora);letter-spacing:-.01em}
 .ust nav>a,.yasal>button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:12px;text-decoration:none;transition:background .2s}
 .ust nav>a:hover,.yasal>button:hover{background:rgba(255,255,255,.14)}.ust.dolu nav>a:hover,.ust.dolu .yasal>button:hover{background:var(--kagit)}
-.ust nav>a[aria-current]{color:var(--sari)}.ust.dolu nav>a[aria-current]{color:var(--canli)}
+.ust nav>a[aria-current]{color:#ffd970}.ust.dolu nav>a[aria-current]{color:var(--canli)}
 .yasal{position:relative}.yasal>button svg{width:11px;transition:transform .25s}.yasal>button[aria-expanded=true] svg{transform:rotate(180deg)}
 .yasal ul{position:absolute;right:0;top:52px;width:250px;padding:8px;background:#fff;color:var(--murekkep);border-radius:18px;box-shadow:0 24px 50px -16px rgba(2,30,20,.5);visibility:hidden;opacity:0;transform:translateY(-6px);transition:.22s var(--yay)}
 .yasal button[aria-expanded=true]+ul{visibility:visible;opacity:1;transform:none}
@@ -47,10 +47,15 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 }
 
 /* ---- yol: arkada sabit sahne, önde duraklar */
+/* 3B yol hazırlanırken ilk karenin resmi durur: sahneyle aynı kadraj, üstüne sahne yumuşakça gelir */
+#afis{position:fixed;inset:0;height:100lvh;z-index:0;background:url(img/afis-yatay.webp) calc(64.5vw - 154.8lvh) 0/240lvh 100lvh no-repeat}
+@media(max-aspect-ratio:1/1){#afis{background:url(img/afis-dikey.webp) center/max(100vw,75lvh) auto no-repeat}}
 #sahne{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;opacity:0;transition:opacity .7s;touch-action:pan-y}
 .hazir #sahne{opacity:1}
 .yolculuk{position:relative;z-index:1;pointer-events:none}
 .durak{position:relative;height:var(--b,220vh);color:#fff}
+/* menüden bir durağa gelince sahnenin kurulduğu yere in, yazı yarı saydam kalmasın */
+.uc .durak{scroll-margin-top:calc(-88px - 45vh)}.uc #giris{scroll-margin-top:0}.uc #levhalar{scroll-margin-top:calc(-88px - 8vh)}
 .sabit{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:84px var(--kenar) 92px}
 .yazi{width:min(100%,max(470px,33vw));will-change:opacity,transform}
 .yazi :is(a,button,.soru){pointer-events:auto}
@@ -59,9 +64,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .yazi b{color:var(--sari);font-weight:inherit}
 .yazi>p{margin-top:20px;font-size:19px;line-height:1.5;max-width:25em;color:#eafaf2;text-wrap:pretty}
 .giris .yazi{width:min(100%,max(620px,44vw))}.giris h1{font-size:clamp(50px,6.7vw,108px)}
-.magaza{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
-.magaza li{display:grid;gap:1px;padding:11px 19px 12px;border-radius:17px;background:#fff;color:var(--koyu);font:700 18px/1.15 var(--sora);letter-spacing:-.03em;box-shadow:0 5px 0 rgba(3,34,23,.28)}
-.magaza li span{font:600 12.5px/1.2 var(--inter);letter-spacing:0;color:var(--canli)}
+.durak .yazi>p.magaza{display:inline-block;max-width:100%;margin-top:28px;padding:14px 20px 15px;border-radius:17px;background:#fff;color:var(--koyu);font:600 17px/1.25 var(--sora);letter-spacing:-.025em;box-shadow:0 5px 0 rgba(3,34,23,.28)}
+.durak .yazi>p.magaza b{font-weight:800;color:#08784a}
 .dersler4 ul{display:grid;gap:11px;margin-top:13px}.dersler4 p{font-size:14.5px;line-height:1.2;color:var(--nane)}.dersler4{margin-top:26px;max-width:410px;padding:17px 20px 20px;border-radius:22px;background:var(--koyu)}
 .dersler4 li{display:grid;grid-template-columns:118px 1fr 30px;align-items:center;gap:12px;font:600 16px/1 var(--sora);letter-spacing:-.02em}
 .dersler4 i{height:15px;border-radius:8px;background:rgba(255,255,255,.13);overflow:hidden}.dersler4 i::before{content:"";display:block;height:100%;width:var(--w);border-radius:8px;background:var(--r)}
@@ -76,7 +80,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .dugme{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:17px;background:var(--sari);color:var(--koyu);font:700 17px/1.1 var(--sora);letter-spacing:-.025em;text-decoration:none;box-shadow:0 5px 0 #c48a08;transition:transform .15s,box-shadow .15s}
 .dugme:hover{transform:translateY(2px);box-shadow:0 3px 0 #c48a08}.dugme:active{transform:translateY(5px);box-shadow:0 0 0 #c48a08}
 .yazi .dugme{margin-top:26px}
-.bitis{color:var(--koyu)}.bitis .yazi small{color:var(--koyu)}.bitis .yazi b{color:#c2470a}.bitis .yazi>p{color:var(--koyu);font-weight:500}
+.bitis{color:var(--koyu)}@media(min-aspect-ratio:1/1){.bitis .yazi h2{max-width:6.4em}}.bitis .yazi small{color:var(--koyu)}.bitis .yazi b{color:#c2470a}.bitis .yazi>p{color:var(--koyu);font-weight:500}
 
 /* soru kartı: uygulamadaki soru ekranının düzeni */
 .soru{margin-top:22px;padding:20px;border-radius:26px;background:#fff;color:var(--murekkep);box-shadow:0 30px 60px -24px rgba(2,30,20,.65);max-width:470px}
@@ -95,7 +99,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 
 /* ilerleme: küçük bir yol, üstünde araba */
 .rota{position:fixed;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,calc(100vw - 40px));height:46px;padding:0 26px;border-radius:16px;background:var(--koyu);box-shadow:0 14px 30px -12px rgba(2,24,16,.7);transition:opacity .4s,transform .4s;opacity:0}
-.hazir .rota{opacity:1}.rota.bitti{opacity:0!important;transform:translate(-50%,80px);pointer-events:none}
+.uc .rota{opacity:1}.rota.bitti{opacity:0!important;transform:translate(-50%,80px);pointer-events:none}
 .rota ol{position:relative;display:flex;justify-content:space-between;height:100%;align-items:center}
 .rota ol::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#8fb7a4 0 9px,transparent 9px 18px)}
 .rota .gecilen{position:absolute;left:0;top:50%;height:5px;margin-top:-2.5px;border-radius:3px;background:var(--sari);width:0}
@@ -111,7 +115,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   .sabit{align-items:flex-start;padding:78px var(--kenar) 60px}
   .yazi,.giris .yazi{width:min(100%,760px)}.soru{max-width:620px}
   .yazi h2{font-size:clamp(38px,11.2vw,84px)}.giris h1{font-size:clamp(45px,14vw,112px)}
-  .yazi>p{font-size:17px;margin-top:12px}.magaza{margin-top:18px}.magaza li{font-size:16px;padding:10px 15px 11px}
+  .yazi>p{font-size:17px;margin-top:12px}.durak .yazi>p.magaza{margin-top:18px;font-size:16px;padding:12px 16px 13px}
   .dersler4{margin-top:12px;padding:12px 15px 14px;max-width:520px}.dersler4 p{font-size:13px}.dersler4 ul{margin-top:9px;gap:9px 20px;grid-template-columns:1fr 1fr}.dersler4 li{grid-template-columns:1fr auto;font-size:14.5px;row-gap:5px}.dersler4 i{grid-column:1/-1;order:3;height:9px}.dersler4 em{font-size:15px}
   .tablo{margin-top:16px;gap:22px}.modlar{margin-top:14px}.modlar li{padding:9px 12px;font-size:14px}.durum{margin-top:12px}.yazi .dugme{margin-top:16px;min-height:50px}
   .soru-durak .sabit{padding-bottom:58px}.soru-durak .yazi{height:100%;display:flex;flex-direction:column;justify-content:space-between}
@@ -123,7 +127,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 /* 3B açılamazsa ya da hareket azaltılmışsa: düz sayfa */
 .yedek{display:none}
 .duz .durak{height:auto}.duz .sabit{position:relative;height:auto;min-height:min(100svh,820px);justify-content:space-between;gap:40px;flex-wrap:wrap;max-width:calc(var(--en) + 2*var(--kenar));margin:auto}
-.duz .yolculuk{background:linear-gradient(#0a6b47,#0d7550 30%,#04231a 55%,#0c6b4b 70%,#f3b53c);pointer-events:auto}.duz :is(#sahne,.rota){display:none}
+.duz .yolculuk{background:linear-gradient(#0a6b47,#0d7550 30%,#04231a 55%,#0c6b4b 70%,#f3b53c);pointer-events:auto}.duz :is(#sahne,#afis,.rota){display:none}
 .duz .yedek{display:block;width:min(300px,70vw);height:auto;margin-inline:auto;border-radius:44px;box-shadow:0 0 0 9px #0b1113,0 40px 70px -20px rgba(2,24,16,.7)}.duz .yedek.ciz{border-radius:0;box-shadow:none}
 
 /* ---- yoldan sonrası */
