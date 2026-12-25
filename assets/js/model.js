@@ -5,7 +5,10 @@ const srgb = (x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
 
 /** Dosyadaki her parça için bir geometri: konum, normal, renk ve orm (çevre gölgesi, pürüz, metal). */
 export async function modelleriOku(yol) {
-  const ham = await new Response((await fetch(yol)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const y = await fetch(yol); if (!y.ok) throw new Error(yol + ' ' + y.status);
+  let ham = await y.arrayBuffer(); const im = new Uint8Array(ham, 0, 2);
+  // bazı sunucular .gz dosyasını açıp gönderir; o zaman yeniden açmaya gerek yok
+  if (im[0] === 0x1f && im[1] === 0x8b) ham = await new Response(new Blob([ham]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const bas = new DataView(ham).getUint32(0, true), { malzeme, parca } = JSON.parse(new TextDecoder().decode(new Uint8Array(ham, 4, bas)));
   const B = new Uint8Array(ham); let o = 4 + bas; const g = {};
   const renk = malzeme.map(([r]) => [srgb((r >> 16) / 255), srgb(((r >> 8) & 255) / 255), srgb((r & 255) / 255)].map((x) => Math.round(x * 65535)));
