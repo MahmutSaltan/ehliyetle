@@ -1,14 +1,183 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ehliyetle · Ehliyetle</title><link rel="stylesheet" href="style.css"></head>
-<body><main>
-<header><a href="index.html">ehliyetle</a></header>
-<nav><a href="destek.html">Destek</a><a href="gizlilik.html">Gizlilik</a><a href="kvkk.html">KVKK</a><a href="kosullar.html">Koşullar</a></nav>
-<h1>Ehliyetle: Ehliyet Sınavı 2027</h1>
-<p class="meta">Kısa setler, gerçek deneme sınavları ve levha kartlarıyla e-sınava hazırlan.</p>
-<div class="card"><a href="destek.html">Destek ve sık sorulan sorular</a></div>
-<div class="card"><a href="gizlilik.html">Gizlilik Politikası</a></div>
-<div class="card"><a href="kvkk.html">KVKK Aydınlatma Metni</a></div>
-<div class="card"><a href="kosullar.html">Kullanım Koşulları</a></div>
-<footer>Ehliyetle, bağımsız bir eğitim uygulamasıdır. T.C. Milli Eğitim Bakanlığı veya herhangi bir resmi kurumla bağlantısı yoktur. İletişim: <a href="mailto:mahmutsaltan01@gmail.com">mahmutsaltan01@gmail.com</a></footer>
-</main></body></html>
+<html lang="tr" class="duz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ehliyetle: Ehliyet Sınavı 2027</title>
+<meta name="description" content="Ehliyet sınavına baştan sona hazırlan: 115 kısa ders, 1.100’den fazla açıklamalı soru, 164 trafik levhası, deneme sınavı ve park oyunu. Yakında App Store ve Google Play’de.">
+<meta name="theme-color" content="#0a6b47">
+<link rel="canonical" href="https://ehliyetle.com/">
+<meta property="og:type" content="website"><meta property="og:locale" content="tr_TR"><meta property="og:url" content="https://ehliyetle.com/">
+<meta property="og:title" content="Ehliyetle: Ehliyet Sınavı 2027"><meta property="og:description" content="Ehliyet sınavına baştan sona hazırlan. Yakında App Store ve Google Play’de.">
+<meta property="og:image" content="https://ehliyetle.com/assets/img/paylasim.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/koni.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="assets/img/ikon-180.png">
+<link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.className='uc';const y=(o)=>document.head.append(Object.assign(document.createElement('link'),o));y({rel:'preload',as:'image',fetchPriority:'high',href:`assets/img/afis-${matchMedia('(min-aspect-ratio:1/1)').matches?'yatay':'dikey'}.webp`});for(const f of['three','modeller','model','manzara','park','dunya'])y({rel:'modulepreload',href:`assets/js/${f}.js`});y({rel:'preload',as:'fetch',crossOrigin:'',href:'assets/model/ilk.gz'})}</script>
+<script type="module" src="assets/js/site.js"></script>
+</head>
+<body>
+<a class="atla" href="#ozellikler">İçeriğe geç</a>
+
+<header class="ust" id="ust">
+  <a class="marka" href="./" aria-label="Ehliyetle ana sayfa"><img src="assets/img/koni.svg" alt="" width="30" height="33">ehliyetle</a>
+  <button class="ac" id="ac" aria-expanded="false" aria-controls="menu" aria-label="Menü"><i></i><i></i></button>
+  <nav id="menu" aria-label="Ana menü">
+    <a href="#dersler">Uygulama</a>
+    <a href="kurslar.html">Sürücü kursları</a>
+    <a href="#sss">Sorular</a>
+    <a href="destek.html">Destek</a>
+    <div class="yasal">
+      <button aria-expanded="false" aria-controls="yasal">Yasal <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
+      <ul id="yasal">
+        <li><a href="gizlilik.html">Gizlilik Politikası</a></li>
+        <li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li>
+        <li><a href="acik-riza.html">Açık Rıza Metni</a></li>
+        <li><a href="kosullar.html">Kullanım Koşulları</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<div id="afis" aria-hidden="true"></div>
+<canvas id="sahne" aria-hidden="true"></canvas>
+<div id="perde" aria-hidden="true"></div>
+<canvas id="on" aria-hidden="true"></canvas>
+
+<main>
+<div class="yolculuk" id="yolculuk">
+
+  <section class="durak giris" id="giris" data-ad="Başlangıç" style="--b:175vh">
+    <div class="sabit"><div class="yazi gor">
+      <h1><small>Ehliyet sınavına</small><b>baştan sona</b><br>hazırlan</h1>
+      <p>Dersler, sorular, levhalar ve deneme sınavı tek uygulamada.</p>
+      <p class="magaza"><b>Yakında</b> App Store ve Google Play’de</p>
+    </div><img class="yedek ciz" src="assets/img/koni.svg" alt="Koni, Ehliyetle’nin maskotu" width="124" height="134"></div>
+  </section>
+
+  <section class="durak" id="dersler" data-ad="Dersler" style="--b:250vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>115 kısa ders</small><b>adım adım</b> öğren</h2>
+      <p>Önce anlatım kartı, hemen ardından pekiştirme soruları. Bir ders yaklaşık 8 dakika.</p>
+      <div class="dersler4"><p>Sınavdaki 50 sorunun dağılımı</p><ul>
+        <li style="--w:100%;--r:#34d684">Trafik <i></i><em>23</em></li>
+        <li style="--w:52%;--r:#ff6d61">İlk yardım <i></i><em>12</em></li>
+        <li style="--w:39%;--r:#7fb0ff">Araç tekniği <i></i><em>9</em></li>
+        <li style="--w:26%;--r:#ffc533">Trafik adabı <i></i><em>6</em></li>
+      </ul></div>
+    </div><img class="yedek" src="assets/img/e-yol.webp" alt="Ders yolu ekranı" width="720" height="1564" loading="lazy"></div>
+  </section>
+
+  <section class="durak soru-durak" id="soru" data-ad="Soru" style="--b:215vh">
+    <div class="sabit"><div class="yazi">
+      <h2><b>Dur,</b> bir soru</h2>
+      <div class="soru" id="soruKart">
+        <div class="kafa"><img id="sGorsel" src="assets/img/levha-dur.webp" alt="Dur levhası" width="78" height="78"><h3 id="sMetin">“Dur” levhası bulunan kavşakta yol tamamen boşsa sürücü ne yapmalıdır?</h3></div>
+        <div class="sik" id="sSik"></div>
+        <div class="cevap" id="sCevap" aria-live="polite"><div><p id="sAcik"></p><button id="sSonraki" type="button" hidden>Bir soru daha</button></div></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="durak" id="levhalar" data-ad="Levhalar" style="--b:310vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>164 trafik levhası</small><b>aklında</b> kalsın</h2>
+      <p>Kartı çevir, levhayı adıyla eşleştir, süreye karşı yarış. Unuttuğun levha tekrar önüne gelir.</p>
+    </div><img class="yedek ciz" src="assets/img/p-kart-on.webp" alt="Bisiklet giremez levhasının tekrar kartı" width="760" height="798" loading="lazy"></div>
+  </section>
+
+  <section class="durak" id="deneme" data-ad="Deneme sınavı" style="--b:330vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>Deneme sınavı</small><b>gerçek sınav</b> gibi</h2>
+      <p>50 soru, 45 dakika. Geçmek için 70 puan gerekir.</p>
+      <dl class="tablo" id="tablo">
+        <div><dt>soru</dt><dd id="tSoru">50</dd></div>
+        <div class="d"><dt>doğru</dt><dd id="tDogru">44</dd></div>
+        <div class="y"><dt>yanlış</dt><dd id="tYanlis">6</dd></div>
+        <div><dt>kalan süre</dt><dd id="tSure">13:13</dd></div>
+      </dl>
+    </div><img class="yedek" src="assets/img/e-sonuc.webp" alt="Deneme sonucu ekranı: 88 puan" width="720" height="1564" loading="lazy"></div>
+  </section>
+
+  <section class="durak" id="park" data-ad="Park oyunu" style="--b:390vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>Paralel park mı?</small><b>Kaydır,</b> park et</h2>
+      <p>Uygulamadaki park oyununda direksiyon, gaz ve fren sende.</p>
+      <ul class="modlar"><li>Paralel park</li><li>L park</li><li>Dar alanda dönüş</li><li>25 metre geri</li></ul>
+      <span class="durum" id="durum">Yerine yanaş</span>
+    </div><img class="yedek" src="assets/img/e-park.webp" alt="Park oyunu ekranı: paralel park" width="720" height="1564" loading="lazy"></div>
+  </section>
+
+  <section class="durak" id="kurs" data-ad="Kurs sıralaması" style="--b:290vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>Sürücü kursu sıralaması</small><b>birinci</b> sen ol</h2>
+      <p>Kursunun verdiği ücretsiz kodu gir, haftalık sıralamaya katıl. İlk üçe madalya var.</p>
+      <a class="dugme" href="kurslar.html">Sürücü kursu musun?</a>
+    </div><img class="yedek" src="assets/img/e-kurs.webp" alt="Kurs sıralaması ekranı" width="720" height="1564" loading="lazy"></div>
+  </section>
+
+  <section class="durak bitis" id="bitis" data-ad="Bitiş" style="--b:210vh">
+    <div class="sabit"><div class="yazi">
+      <h2><small>Sınavı geçince</small><b>direksiyon</b> senin</h2>
+      <p>Ehliyetle çok yakında telefonunda.</p>
+      <p class="magaza"><b>Yakında</b> App Store ve Google Play’de</p>
+    </div><img class="yedek ciz" src="assets/img/p-gectim.webp" alt="Sınavı geçtim kartı" width="760" height="950" loading="lazy"></div>
+  </section>
+</div>
+
+<section class="band acik-band" id="ozellikler"><div class="ic">
+  <h2>Yolda işine yarayacak diğer şeyler</h2>
+  <ul class="kutular">
+    <li class="g7 k-yanlis"><div><h3>Yanlışların bir kenarda bekler</h3><p>Yanlış yaptığın soruyu doğru çözene kadar listede tutar.</p></div><img src="assets/img/p-yanlis.webp" alt="Yanlışlarım listesinden iki soru" width="760" height="580" loading="lazy"></li>
+    <li class="g5 k-seri"><h3>Günlük hedefini tuttur, serin sürsün</h3><p>Bir gün çalışamazsan seri dondurma devreye girer.</p><img src="assets/img/p-hedef.webp" alt="Günlük hedef kartı: 60 XP’nin 50’si tamam" width="760" height="370" loading="lazy"></li>
+    <li class="k-hesap"><h3>Hesap açmak yok</h3><p>İndir, sınıfını seç, başla. İlerlemen telefonunda durur.</p><img src="assets/img/koni-sevincli.svg" alt="" width="124" height="134" loading="lazy"></li>
+    <li class="k-net"><h3>İnternet yokken de çalışır</h3><dl><div><dt>Dersler ve sorular</dt><dd>internetsiz</dd></div><div><dt>Levhalar ve denemeler</dt><dd>internetsiz</dd></div><div><dt>Kurs sıralaması</dt><dd>internetle</dd></div></dl></li>
+    <li class="k-hazir"><h3>Sınava ne kadar hazırsın?</h3><p>Denemelerine bakıp ders ders söyler.</p><img src="assets/img/p-hazirlik.webp" alt="Sınava hazırlık yüzdesi ve ders dağılımı" width="760" height="437" loading="lazy"></li>
+    <li class="g7 k-gectim"><div><h3>Sınavı geçince kartını paylaş</h3><p>Kaç soru çözdüğün, kaç günde hazırlandığın üstünde yazar.</p></div><img src="assets/img/p-gectim.webp" alt="Sınavı geçtim kartı" width="760" height="950" loading="lazy"></li>
+    <li class="g5 k-koyu"><div><h3>Gece çalışana koyu tema</h3><p>Telefonun koyuysa uygulama da koyu.</p></div><img src="assets/img/e-koyu.webp" alt="Ders yolu, koyu tema" width="720" height="1564" loading="lazy"></li>
+  </ul>
+</div></section>
+
+<section class="band kurs-band" id="kurslar"><div class="ic kurs-ic">
+  <div>
+    <h2>Kursuna ücretsiz bir sıralama aç</h2>
+    <p>Kursiyerlerin aynı uygulamada çalışsın, her hafta birbirleriyle yarışsın.</p>
+    <ol class="adimlar">
+      <li><img src="assets/img/koni.svg" alt="" width="46" height="46"><div><b>Bize yaz</b>Kursunun adını ve şehrini gönder.</div></li>
+      <li><img src="assets/img/koni-dusunen.svg" alt="" width="46" height="46"><div><b>Kodunu al</b>Kursuna özel kodu e-postayla yollayalım.</div></li>
+      <li><img src="assets/img/koni-sevincli.svg" alt="" width="46" height="46"><div><b>Kursiyerlerinle paylaş</b>Kodu giren herkes kursunun sıralamasına katılır.</div></li>
+    </ol>
+    <div class="eposta"><a class="dugme" href="kurslar.html">Nasıl çalışıyor?</a><a href="mailto:mahmutsaltan01@gmail.com?subject=Kurs%20kodu%20istiyorum">mahmutsaltan01@gmail.com</a></div>
+  </div>
+  <div class="kod" id="kod" role="group" aria-label="Örnek kurs sıralaması">
+    <p>Kurs kodu</p><output><i>E</i><i>H</i><i>L</i><i>İ</i><i>Y</i><i>E</i><i>T</i></output>
+    <ol class="siralama"><li><i>1</i>Zeynep A.<span>264 XP</span></li><li class="sen"><i>2</i>Elif K.<span>255 XP</span></li><li><i>3</i>Mert Y.<span>238 XP</span></li><li><i>4</i>Ayşe D.<span>224 XP</span></li></ol>
+  </div>
+</div></section>
+
+<section class="band acik-band" id="sss"><div class="ic sss">
+  <div><h2>Aklına takılanlar</h2><p>Cevabı burada yoksa <a href="destek.html">destek sayfasına</a> bak.</p><img src="assets/img/koni-dusunen.svg" alt="" width="124" height="134" loading="lazy"></div>
+  <div class="sorular">
+    <details open><summary>Ne zaman indirebilirim?</summary><p>Çok yakında. Önce App Store’da iPhone ve iPad için, ardından Google Play’de Android için açılacak.</p></details>
+    <details><summary>Ücretsiz mi?</summary><p>Evet, uygulama ücretsiz ve bütün dersler açık. Ücretsiz kullanımda reklam görürsün ve günde 2 gerçek deneme sınavına girebilirsin. Premium reklamları kaldırır, denemeyi sınırsız yapar.</p></details>
+    <details><summary>Sorular gerçek sınavda çıkan sorular mı?</summary><p>Sorular sınav müfredatına göre özgün olarak hazırlanır ve sınavın biçimine uyar. Resmî sınavda çıkan soruların aynısı değildir.</p></details>
+    <details><summary>Hesap açmam gerekiyor mu?</summary><p>Hayır. İlerlemen telefonunda tutulur, e-posta ya da telefon numarası istemeyiz.</p></details>
+    <details><summary>Park oyunu direksiyon sınavının yerini tutar mı?</summary><p>Hayır, bir oyundur. Manevraların sırasını göz önünde canlandırmana yardım eder; direksiyon dersinin yerini tutmaz.</p></details>
+    <details><summary>Kurs kodu nedir?</summary><p>Sürücü kursunun verdiği ücretsiz koddur. Girdiğinde kursundaki adaylarla haftalık sıralamaya katılırsın. Kurslar için ayrıntılar <a href="kurslar.html">bu sayfada</a>.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer class="alt"><div class="ic">
+  <div class="cols">
+    <p>Yakında App Store ve Google Play’de.</p>
+    <div><h2>Ehliyetle</h2><ul><li><a href="#giris">Başa dön</a></li><li><a href="kurslar.html">Sürücü kursları</a></li><li><a href="destek.html">Destek</a></li><li><a href="mailto:mahmutsaltan01@gmail.com">E-posta gönder</a></li></ul></div>
+    <div><h2>Yasal</h2><ul><li><a href="gizlilik.html">Gizlilik Politikası</a></li><li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li><li><a href="acik-riza.html">Açık Rıza Metni</a></li><li><a href="kosullar.html">Kullanım Koşulları</a></li></ul></div>
+  </div>
+  <div class="dev" aria-hidden="true">ehliyetle</div>
+  <div class="kucuk"><p>Ehliyetle, bağımsız bir eğitim uygulamasıdır. T.C. Milli Eğitim Bakanlığı veya herhangi bir resmi kurumla bağlantısı yoktur. İletişim: <a href="mailto:mahmutsaltan01@gmail.com">mahmutsaltan01@gmail.com</a></p><p>App Store, iPhone ve iPad, Apple Inc.’in ABD’de ve diğer ülkelerde kayıtlı markalarıdır. Google Play, Google LLC’nin markasıdır. © 2026 Ehliyetle</p></div>
+</div></footer>
+
+<nav class="rota" id="rota" aria-label="Yolculuk durakları"><ol></ol></nav>
+</body>
+</html>
