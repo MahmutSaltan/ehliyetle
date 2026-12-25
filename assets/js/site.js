@@ -104,7 +104,7 @@ async function baslat() {
   const afis = $('afis'), bekle = () => { P = hesapla(scrollY); sayfa(P); afis.style.opacity = 1 - sikis((P - 0.55) / 0.3); };
   bekle(); addEventListener('scroll', bekle, { passive: true });
   const { dunyaKur } = await import('./dunya.js');
-  dunya = await dunyaKur(canvas, { hafif: dar });
+  dunya = await dunyaKur(canvas, { hafif: dar, onCanvas: $('on') });
   let oran = Math.min(devicePixelRatio, dar ? 2 : 1.75);
   const boyutla = () => dunya.boyut(canvas.clientWidth, canvas.clientHeight, oran);
   boyutla(); new ResizeObserver(boyutla).observe(canvas);
@@ -112,20 +112,33 @@ async function baslat() {
   const fare = { x: 0, y: 0, hx: 0, hy: 0 };
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', (e) => { fare.hx = (e.clientX / innerWidth) * 2 - 1; fare.hy = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
-  let once = 0, yavas = 0, kare = 0;
+  // Yavaş cihazda arkadaki yolun çözünürlüğü kademe kademe iner. İnmek hızlandırmıyorsa (iPhone'un
+  // düşük güç modu zaten 30 karede tutar) geri alınır ki görüntü boş yere bulanmasın.
+  const taban = Math.min(oran, dar ? 1.5 : 1), sureler = []; let olc_ = false, onceki = 0;
+  const hizBak = (ms) => {
+    if (!olc_ || ms > 150) return; sureler.push(ms); if (sureler.length < 50) return;
+    const orta = sureler.sort((a, b) => a - b)[25]; sureler.length = 0;
+    if (onceki && orta > onceki * 0.93) { oran += 0.25; olc_ = false; boyutla(); return; }
+    if (orta < 22) { onceki = 0; return; }
+    if (oran - 0.25 < taban) { olc_ = false; return; }
+    onceki = orta; oran -= 0.25; boyutla();
+  };
+
+  let once = 0, atla = false;
   const adim = (t) => {
     requestAnimationFrame(adim);
-    const dt = sikis((t - once) / 1000, 0, 0.05), ham = t - once; once = t;
-    if (alt.getBoundingClientRect().top <= 0 || document.hidden) return; // sahne görünmüyor
+    if (alt.getBoundingClientRect().top <= 0 || document.hidden) { once = t; return; } // sahne görünmüyor
+    // telefonda, kaydırma durunca kare hızını yarıya indir: pil ve ısınma
+    const sakin = dar && P > 0.3 && P < 7.2 && P === hesapla(scrollY) && !dunya.hareketli();
+    if (sakin && (atla = !atla)) return;
+    const ham = t - once, dt = sikis(ham / 1000, 0, 0.05); once = t; if (!sakin) hizBak(ham);
     // menüden uzak bir durağa atlayınca bütün yolu sarma, yakınından gir
     const hedef = hesapla(scrollY); if (Math.abs(hedef - P) > 1.6) P = hedef - Math.sign(hedef - P) * 0.3;
     P += (hedef - P) * (1 - Math.exp(-dt * 8)); if (Math.abs(hedef - P) < 0.0004) P = hedef;
     fare.x += (fare.hx - fare.x) * (1 - Math.exp(-dt * 5)); fare.y += (fare.hy - fare.y) * (1 - Math.exp(-dt * 5));
     dunya.ciz(P, dt, fare); sayfa(P);
-    // yavaş cihazda çözünürlüğü kademe kademe düşür
-    if (++kare > 40 && ham < 200) { yavas = yavas * 0.95 + ham * 0.05; if (yavas > 27 && oran > 1) { oran = Math.max(1, oran - 0.25); boyutla(); yavas = 16; kare = 0; } }
   };
   removeEventListener('scroll', bekle);
   dunya.ciz(P, 0, fare); kok.classList.add('hazir'); requestAnimationFrame(adim);
-  setTimeout(() => { afis.remove(); dunya.arka().catch(console.error); }, 800); // geçiş bitince
+  setTimeout(() => { afis.remove(); dunya.arka().catch(console.error).then(() => { olc_ = true; }); }, 800); // geçiş bitince
 }

@@ -52,6 +52,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 @media(max-aspect-ratio:1/1){#afis{background:url(img/afis-dikey.webp) center/max(100vw,75lvh) auto no-repeat}}
 #sahne{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;opacity:0;transition:opacity .7s;touch-action:pan-y}
 .hazir #sahne{opacity:1}
+#on{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;visibility:hidden;pointer-events:none}
 .yolculuk{position:relative;z-index:1;pointer-events:none}
 .durak{position:relative;height:var(--b,220vh);color:#fff}
 /* menüden bir durağa gelince sahnenin kurulduğu yere in, yazı yarı saydam kalmasın */
@@ -127,7 +128,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 /* 3B açılamazsa ya da hareket azaltılmışsa: düz sayfa */
 .yedek{display:none}
 .duz .durak{height:auto}.duz .sabit{position:relative;height:auto;min-height:min(100svh,820px);justify-content:space-between;gap:40px;flex-wrap:wrap;max-width:calc(var(--en) + 2*var(--kenar));margin:auto}
-.duz .yolculuk{background:linear-gradient(#0a6b47,#0d7550 30%,#04231a 55%,#0c6b4b 70%,#f3b53c);pointer-events:auto}.duz :is(#sahne,#afis,.rota){display:none}
+.duz .yolculuk{background:linear-gradient(#0a6b47,#0d7550 30%,#04231a 55%,#0c6b4b 70%,#f3b53c);pointer-events:auto}.duz :is(#sahne,#on,#afis,.rota){display:none}
 .duz .yedek{display:block;width:min(300px,70vw);height:auto;margin-inline:auto;border-radius:44px;box-shadow:0 0 0 9px #0b1113,0 40px 70px -20px rgba(2,24,16,.7)}.duz .yedek.ciz{border-radius:0;box-shadow:none}
 
 /* ---- yoldan sonrası */

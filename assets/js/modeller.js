@@ -320,8 +320,11 @@ export function arabaYap() {
   const huzme = new T.Mesh(new T.PlaneGeometry(5.4, 13), kivir(new T.MeshBasicMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0, fog: false,
     map: tuval(128, 256, (c, w, h) => {
-      const g = c.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(255,232,170,0)'); g.addColorStop(0.16, 'rgba(255,232,170,.85)'); g.addColorStop(0.42, 'rgba(255,226,154,.4)'); g.addColorStop(1, 'rgba(255,226,154,0)');
-      c.filter = 'blur(9px)'; c.fillStyle = g; c.beginPath(); c.moveTo(w * 0.36, h); c.lineTo(w * 0.16, 16); c.lineTo(w * 0.84, 16); c.lineTo(w * 0.64, h); c.fill();
+      // satır satır: öne doğru genişler, kenarları yumuşak (Safari tuvalde blur bilmiyor)
+      for (let y = 0; y < h; y++) {
+        const u = 1 - y / h, a = u < 0.16 ? (u / 0.16) * 0.85 : u < 0.42 ? 0.85 - ((u - 0.16) / 0.26) * 0.45 : 0.4 * (1 - (u - 0.42) / 0.58), b = w * (0.14 + 0.2 * u), k = c.createLinearGradient(w / 2 - b - 14, 0, w / 2 + b + 14, 0), p = 28 / (2 * b + 28), r = `rgba(255,229,162,${a})`;
+        k.addColorStop(0, 'rgba(255,229,162,0)'); k.addColorStop(p, r); k.addColorStop(1 - p, r); k.addColorStop(1, 'rgba(255,229,162,0)'); c.fillStyle = k; c.fillRect(0, y, w, 1);
+      }
     }),
   })));
   huzme.rotation.x = -Math.PI / 2; huzme.position.set(0, 0.05, -8.4); kok.add(huzme);
@@ -445,7 +448,7 @@ export function telefonYap(bos) {
   const kok = new T.Group(), w = 1.888, h = 4.1, r = 0.29;
   const cerceve = new T.ExtrudeGeometry(yuvarlak(w + 0.05, h + 0.05, r + 0.03), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 5, curveSegments: 20 });
   cerceve.translate(0, 0, -0.17);
-  kok.add(new T.Mesh(yumusat(cerceve), new T.MeshStandardMaterial({ color: 0x39454b, metalness: 0.85, roughness: 0.32 })));
+  kok.add(new T.Mesh(yumusat(cerceve), new T.MeshStandardMaterial({ color: 0x2c383e, metalness: 0.15, roughness: 0.4 })));
   const on = new T.Mesh(new T.ShapeGeometry(yuvarlak(w + 0.075, h + 0.075, r + 0.04), 20), new T.MeshBasicMaterial({ color: 0x07090a })); on.position.z = 0.001; kok.add(on);
 
   const eg = new T.ShapeGeometry(yuvarlak(w, h, r), 24), ep = eg.attributes.position, eu = eg.attributes.uv;
@@ -456,7 +459,7 @@ export function telefonYap(bos) {
     fragmentShader: `uniform sampler2D a, b; uniform float g, parla; varying vec2 v;
       void main(){
         float x = v.x + g;
-        vec4 c = x < 1. ? texture2D(a, vec2(x, v.y)) : texture2D(b, vec2(x - 1., v.y));
+        vec4 c = x < 1. ? texture2D(a, vec2(x, v.y), -.7) : texture2D(b, vec2(x - 1., v.y), -.7); // eksi pay: yazılar yumuşamasın
         c.rgb *= 1. - .28 * g * (1. - g) * 4. * step(x, 1.);
         float s = smoothstep(.0, .25, .25 - abs(v.x * .55 + v.y - parla));
         gl_FragColor = vec4(c.rgb + s * .1, 1.);
@@ -467,13 +470,16 @@ export function telefonYap(bos) {
   return { kok, ekran, w, h };
 }
 
+/** Kart resmini bir kademe keskin okur. */
+const keskin = (m) => { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, -.7);'); }; m.customProgramCacheKey = () => 'keskin'; return m; };
+
 /** Ekrandan taşan kart: gölgesi ve hafif kalınlığı olan düz parça. */
 export function kartYap(doku, w, oran, golge, arka) {
   const kok = new T.Group(), h = w * oran;
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: doku, transparent: true, side: arka ? T.FrontSide : T.DoubleSide }));
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), keskin(new T.MeshBasicMaterial({ map: doku, transparent: true, side: arka ? T.FrontSide : T.DoubleSide })));
   const g = new T.Mesh(new T.PlaneGeometry(w * 1.24, h + w * 0.24), new T.MeshBasicMaterial({ map: golge, transparent: true, opacity: 0.5, depthWrite: false }));
   g.position.set(0, -w * 0.045, -0.05); m.renderOrder = 2; g.renderOrder = 1;
   kok.add(g, m);
-  if (arka) { const a = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ map: arka, transparent: true })); a.rotation.y = Math.PI; a.renderOrder = 2; kok.add(a); }
+  if (arka) { const a = new T.Mesh(m.geometry, keskin(new T.MeshBasicMaterial({ map: arka, transparent: true }))); a.rotation.y = Math.PI; a.renderOrder = 2; kok.add(a); }
   return kok;
 }

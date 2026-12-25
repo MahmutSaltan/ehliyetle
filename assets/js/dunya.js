@@ -88,12 +88,17 @@ const gok = iz([
 /** Uzun kurulumu böler: arada tarayıcı kaydırmaya ve dokunmaya cevap verir. */
 const nefes = () => new Promise((r) => { const k = new MessageChannel(); k.port1.onmessage = () => { k.port1.close(); r(); }; k.port2.postMessage(0); });
 
-export async function dunyaKur(canvas, { hafif = false } = {}) {
+export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
   const ren = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   ren.outputColorSpace = T.SRGBColorSpace;
   ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap;
   ren.autoClear = false;
   ren.debug.checkShaderErrors = false; // gölgelendiricinin derlenmesini beklemeyi bırak, sayfa donmasın
+
+  // Telefon ve kartlar ayrı bir tuvale, ekranın kendi çözünürlüğünde çizilir: arkadaki yol
+  // yavaş cihazda kabalaşsa bile uygulama ekranlarının yazıları keskin kalır.
+  const onRen = new T.WebGLRenderer({ canvas: onCanvas, antialias: true, alpha: true });
+  onRen.outputColorSpace = T.SRGBColorSpace; onRen.setClearColor(0, 0); onRen.debug.checkShaderErrors = false;
 
   // Resimler arka planda çözülür; tarayıcı yapamıyorsa bildik yolla yüklenir.
   const resim = async (ad) => {
@@ -180,7 +185,7 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
 
   // ağaçlar: sabit sayı üreteci, her açılışta aynı orman
   let toh = 7; const rast = () => ((toh = (toh * 16807) % 2147483647) / 2147483647);
-  const top1 = (r, x, y, z, c, sy = 1) => { const g = new T.IcosahedronGeometry(1, 3); const p = g.attributes.position; g.setAttribute('normal', p.clone()); return [g.scale(r, r * sy, r).translate(x, y, z), c]; };
+  const top1 = (r, x, y, z, c, sy = 1) => { const g = new T.IcosahedronGeometry(1, hafif ? 2 : 3); const p = g.attributes.position; g.setAttribute('normal', p.clone()); return [g.scale(r, r * sy, r).translate(x, y, z), c]; };
   const yuvarlakAgac = birlestir([[koy(new T.CylinderGeometry(0.12, 0.17, 1.2, 8), 0, 0.6, 0), 0x6b4a2e], top1(1.05, 0, 2.1, 0, 0x1fa566), top1(0.75, -0.72, 1.6, 0.15, 0x189257), top1(0.8, 0.7, 1.65, -0.1, 0x25b06f)]);
   const servi = birlestir([[koy(new T.CylinderGeometry(0.1, 0.13, 0.7, 8), 0, 0.35, 0), 0x6b4a2e], top1(0.62, 0, 2.5, 0, 0x128a52, 3.3)]);
   const agacM = mat(0xffffff, { vertexColors: true, roughness: 0.95, envMapIntensity: 0.2 });
@@ -331,9 +336,9 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
 
   // ---------------------------------------------------------------- ön sahne: telefon ve kartlar
   const on = new T.Scene(), onKam = new T.PerspectiveCamera(30, 1, 0.1, 50); onKam.position.z = 10;
-  on.environment = sahne.environment; on.add(new T.AmbientLight(0xffffff, 1.2)); { const l = new T.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 5, 6); on.add(l); }
+  on.add(new T.AmbientLight(0xffffff, 1.6)); { const l = new T.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 5, 6); on.add(l); }
   const bos = tuval(4, 4, (c) => { c.fillStyle = '#eaf5ef'; c.fillRect(0, 0, 4, 4); });
-  const golge = tuval(256, 256, (c) => { c.filter = 'blur(20px)'; c.fillStyle = '#021a12'; c.beginPath(); c.roundRect(46, 46, 164, 164, 26); c.fill(); });
+  const golge = tuval(256, 256, (c) => { c.shadowColor = '#021a12'; c.shadowBlur = 40; c.shadowOffsetX = 600; c.beginPath(); c.roundRect(46 - 600, 46, 164, 164, 26); c.fill(); });
   const tel = telefonYap(bos); on.add(tel.kok); tel.kok.visible = false;
   const yer = new T.Group(); on.add(yer); // telefonla birlikte dönen kartlar
   const E = {}, K = {};
@@ -347,10 +352,11 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
       kart('p-elif', 2.2, 0.19), kart('p-kart-on', 2.5, 1.0504, 'p-kart-arka'),
     ]);
     // sonraki durakların malzemelerini ve resimlerini boş anlarda hazırla ki kaydırırken takılmasın
-    await Promise.all([ren.compileAsync(sahne, kam), ren.compileAsync(on, onKam)]);
-    const d = new Set(Object.values(E));
-    for (const s of [sahne, on]) s.traverse((o) => { const m = o.material; for (const t of [m?.map, m?.emissiveMap]) if (t) d.add(t); });
-    for (const t of d) { ren.initTexture(t); await nefes(); }
+    await Promise.all([ren.compileAsync(sahne, kam), onRen.compileAsync(on, onKam)]);
+    for (const [r, s, d] of [[ren, sahne, new Set()], [onRen, on, new Set(Object.values(E))]]) {
+      s.traverse((o) => { const m = o.material; for (const t of [m?.map, m?.emissiveMap]) if (t) d.add(t); });
+      for (const t of d) { r.initTexture(t); await nefes(); }
+    }
   };
 
   // telefonun durakları: giriş ve çıkış aralığı, ekranlar, taşan kartlar [ad, x, y, z, dönüş, başla]
@@ -361,10 +367,11 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   ];
 
   // ---------------------------------------------------------------- her kare
-  let W = 1, H = 1, dik = 0, dpr = 1;
+  let W = 1, H = 1, dik = 0, dpr = 1, onBoy = '', onAcik = false;
   const boyut = (w, h, oran) => {
     W = w; H = h; dpr = oran; dik = clamp((1.15 - w / h) / 0.4, 0, 1);
     ren.setPixelRatio(dpr); ren.setSize(w, h, false);
+    const od = Math.min(devicePixelRatio, 3); if (onRen.getPixelRatio() !== od || onBoy !== w + 'x' + h) { onBoy = w + 'x' + h; onRen.setPixelRatio(od); onRen.setSize(w, h, false); }
     kam.aspect = onKam.aspect = w / h; onKam.updateProjectionMatrix();
   };
 
@@ -473,7 +480,9 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
 
     onSahne(P, fare);
     ren.clear(); ren.render(sahne, kam);
-    ren.clearDepth(); ren.render(on, onKam);
+    const var_ = on.children.some((c) => c !== yer && !c.isLight && c.visible);
+    if (var_) onRen.render(on, onKam);
+    if (var_ !== onAcik) { onAcik = var_; onCanvas.style.visibility = var_ ? 'visible' : 'hidden'; }
   }
   const ara = new T.Color(), v2c = (a, b, t) => ara.copy(a).lerp(b, t);
 
@@ -510,5 +519,5 @@ export async function dunyaKur(canvas, { hafif = false } = {}) {
   }
 
   await ren.compileAsync(sahne, kam);
-  return { ciz, boyut, olaylar, arka, lambaSayisi: () => sonLamba, YANLIS, ren };
+  return { ciz, boyut, olaylar, hareketli: () => konf.visible || sevin > 0, arka, lambaSayisi: () => sonLamba, YANLIS, ren };
 }
