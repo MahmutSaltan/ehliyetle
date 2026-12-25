@@ -1,5 +1,5 @@
-// Sahnedeki modeller: Koni, kurs arabası, levha direği, trafik ışığı, bina, kapı, telefon.
-// Hepsi kodla çizilir; dışarıdan model dosyası indirilmez.
+// Sahnedeki modeller: Koni, telefon ve levhalar kodla çizilir; araba, bina, ışık gibi ayrıntılı
+// olanların biçimi assets/model içindeki hazır dosyalardan gelir, malzemesi ve yazısı burada eklenir.
 import * as T from './three.js';
 
 export const RENK = {
@@ -161,7 +161,7 @@ export function koniYap() {
     for (let x = w; x >= 0; x -= 4) c.lineTo(x, yp(bant(x)[1]));
     c.fill();
   });
-  const gm = mat(0xffffff, { map: doku, roughness: 0.5, emissive: 0xffffff, emissiveMap: doku, emissiveIntensity: 0.2 });
+  const gm = mat(0xffffff, { map: doku, roughness: 0.5, emissive: 0xffffff, emissiveMap: doku, emissiveIntensity: 0.07 });
 
   govde.add(ag(lg, gm));
 
@@ -213,108 +213,78 @@ export function koniYap() {
   return o;
 }
 
-// ---------------------------------------------------------------- araba
+// ---------------------------------------------------------------- hazır modeller (assets/model, kaynağı araclar/)
 
-const yanGovde = () => {
-  // yandan görünüş, burun -x; tekerlek yuvaları oyuk
-  const s = new T.Shape(), tk = 0.43;
-  s.moveTo(-1.98, 0.36).quadraticCurveTo(-2.1, 0.62, -1.9, 0.76).quadraticCurveTo(-1.3, 0.93, -0.72, 0.96);
-  s.lineTo(1.5, 1.0).quadraticCurveTo(1.98, 0.98, 2.02, 0.72).lineTo(2.0, 0.36).quadraticCurveTo(1.98, 0.28, 1.9, 0.28);
-  s.lineTo(1.22 + tk, 0.28).absarc(1.22, 0.34, tk, 0, Math.PI, false).lineTo(1.22 - tk, 0.28);
-  s.lineTo(-1.24 + tk, 0.28).absarc(-1.24, 0.34, tk, 0, Math.PI, false).lineTo(-1.24 - tk, 0.28);
-  s.lineTo(-1.9, 0.28).quadraticCurveTo(-1.98, 0.28, -1.98, 0.36);
-  return s;
-};
-/** Yan profili araba gövdesine çevirir: burun -z. */
-const govdeGeo = () => {
-  const g = new T.ExtrudeGeometry(yanGovde(), { depth: 1.44, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.09, bevelSegments: 5, curveSegments: 18 });
-  return yumusat(g.translate(0, 0, -0.72).rotateY(-Math.PI / 2));
-};
-
-function tekerlekler(kok) {
-  const geo = birlestir([
-    [koy(new T.TorusGeometry(0.255, 0.105, 14, 32), 0, 0, 0, 0, Math.PI / 2), 0x1b2328],
-    [koy(silindir(0.24, 0.24, 0.17, 28), 0, 0, 0, 0, 0, Math.PI / 2), 0xd7dee2],
-    [koy(silindir(0.075, 0.075, 0.2, 16), 0, 0, 0, 0, 0, Math.PI / 2), 0x6f7c83],
-    ...[0, 1, 2, 3, 4].map((i) => [koy(kutu(0.185, 0.16, 0.05, 0.015, 1), 0, 0.135, 0).rotateX((i * Math.PI * 2) / 5), 0x9aa7ae]),
-  ]);
-  const m = mat(0xffffff, { vertexColors: true, roughness: 0.6 }), t = [];
-  for (const [x, z] of [[-0.78, -1.24], [0.78, -1.24], [-0.78, 1.22], [0.78, 1.22]]) {
-    const d = new T.Group(), a = ag(geo, m); // d: direksiyon açısı, a: dönüş
-    d.position.set(x, 0.35, z); d.add(a); kok.add(d); t.push({ d, a, on: z < 0 });
-  }
-  return t;
+/** Malzemeye önceden hesaplanmış çevre gölgesini (ve köşe başına pürüzü, metali) ekler. */
+export function golgeli(m, { kosePuruz = true, anahtar = '', ek } = {}) {
+  kivir(m); const once = m.onBeforeCompile; m.userData.anahtar = 'orm' + (kosePuruz ? 1 : 0) + anahtar;
+  m.onBeforeCompile = (s, r) => {
+    once(s, r);
+    s.vertexShader = 'attribute vec4 orm; varying vec3 vOrm, vYer;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrm = orm.xyz; vYer = position;');
+    s.fragmentShader = 'varying vec3 vOrm, vYer;\n' + s.fragmentShader.replace('#include <aomap_fragment>', `
+      reflectedLight.indirectDiffuse *= vOrm.x; reflectedLight.indirectSpecular *= vOrm.x * vOrm.x;
+      reflectedLight.directDiffuse *= .55 + .45 * vOrm.x; reflectedLight.directSpecular *= smoothstep(.2, .6, vOrm.x);
+      #ifdef USE_CLEARCOAT
+        clearcoatSpecularIndirect *= vOrm.x * vOrm.x; clearcoatSpecularDirect *= smoothstep(.2, .6, vOrm.x);
+      #endif`);
+    if (kosePuruz) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vOrm.y;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vOrm.z;');
+    ek?.(s);
+  };
+  return m;
 }
+let detayM = null;
+/** Bütün hazır modellerin ortak malzemesi: renk, pürüz ve metal köşelerde yazılı. */
+export const detay = () => (detayM ||= golgeli(new T.MeshStandardMaterial({ vertexColors: true })));
+
+/** Kurs arabasının boyası: altta marka yeşili, üstte fildişi, arada krom çıta; kapı, kaput ve bagaj aralıkları. */
+const cila = (color, hafif) => (hafif ? new T.MeshStandardMaterial({ color, roughness: 0.26 }) : new T.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.07 })); // telefonda tek kat cila
+const boyaYap = (hafif) => golgeli(cila(0xf4eedf, hafif), { kosePuruz: false, anahtar: 'boya', ek: (s) => {
+  s.fragmentShader = s.fragmentShader
+    .replace('void main() {', `
+      float yk(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+      float cizik(float d, float w){ float a = fwidth(d); return (1. - smoothstep(w - a * .5, w + a, abs(d))) * min(1., w * 2.4 / a); }
+      float cita = 0., aralik = 0.;
+      void main() {`)
+    .replace('#include <color_fragment>', `
+      { vec3 p = vYer; float ax = abs(p.x), al = p.y - (.632 + .012 * cos(p.z * 1.4)) + .055 * smoothstep(1.5, 2.1, abs(p.z)) * step(p.z, 0.), w = fwidth(al);
+        diffuseColor.rgb = mix(vec3(.012, .215, .118), diffuseColor.rgb, smoothstep(-w, w, al)); cita = cizik(al, .011);
+        aralik = max(cizik(yk(p.zy - vec2(-.07, .82), vec2(.55, .47), .13), .0045) * smoothstep(.55, .62, ax), max(cizik(yk(p.xz - vec2(0., -1.62), vec2(.6, .78), .16), .0045), cizik(yk(p.xz - vec2(0., 1.98), vec2(.57, .5), .14), .0045)) * smoothstep(.79, .82, p.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .88, .87), cita); diffuseColor.rgb *= 1. - .88 * aralik; }`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .16, cita);')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cita * (1. - aralik);');
+} });
+
+const tekerlekler = (G, kok) => [[-0.78, -1.24], [0.78, -1.24], [-0.78, 1.22], [0.78, 1.22]].map(([x, z]) => {
+  const d = new T.Group(), a = ag(G['teker.detay'], detay()); // d: direksiyon açısı, a: dönüş
+  d.position.set(x, 0.35, z); d.add(a); kok.add(d); return { d, a, on: z < 0 };
+});
+let lekeT = null;
+/** Arabanın altına düşen yumuşak temas gölgesi. */
+const temas = (kok) => {
+  lekeT ||= tuval(128, 256, (c, w, h) => { c.shadowColor = 'rgba(4,10,10,.9)'; c.shadowBlur = 26; c.shadowOffsetX = 400; c.beginPath(); c.roundRect(30 - 400, 34, w - 60, h - 68, 22); c.fill(); });
+  const o = new T.Mesh(new T.PlaneGeometry(2.6, 5.1), kivir(new T.MeshBasicMaterial({ map: lekeT, transparent: true, depthWrite: false, opacity: 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+  o.rotation.x = -Math.PI / 2; o.position.y = 0.012; kok.add(o); return o;
+};
 
 /** Üstü açık kurs arabası. Koni sol ön koltuğa oturur. */
-export function arabaYap() {
-  const kok = new T.Group(), sasi = new T.Group();
-  kok.add(sasi);
-  const boya = mat(0xf8fbfa, { roughness: 0.28 });
-  sasi.add(ag(govdeGeo(), boya));
+export function arabaYap(G, hafif) {
+  const kok = new T.Group(), sasi = new T.Group(); kok.add(sasi); temas(kok);
+  sasi.add(ag(G['kurs.boya'], boyaYap(hafif)), ag(G['kurs.detay'], detay()));
+  sasi.add(ag(G['kurs.cam'], golgeli(new T.MeshStandardMaterial({ color: 0xcfe9e6, transparent: true, opacity: 0.2, roughness: 0.04, side: T.DoubleSide, depthWrite: false }), { kosePuruz: false, anahtar: 'cam' }), false));
+  const far = mat(0xfff6dc, { emissive: 0xffe9b8, emissiveIntensity: 0.3, roughness: 0.08 }), stop = mat(0xb81d14, { emissive: 0xe2341f, emissiveIntensity: 0.25, roughness: 0.12 });
+  sasi.add(ag(G['kurs.far'], far, false), ag(G['kurs.stop'], stop, false));
 
-  const ic = 0x23303a, deri = 0xf0a23a, deriK = 0xd98a22;
-  const koltuk = (x, z) => [
-    [koy(kutu(0.56, 0.16, 0.56, 0.07), x, 1.03, z), deri],
-    [koy(kutu(0.56, 0.58, 0.17, 0.08), x, 1.26, z + 0.31, 0.14), deri],
-    [koy(kutu(0.34, 0.18, 0.13, 0.06), x, 1.62, z + 0.37, 0.14), deriK],
-  ];
-  sasi.add(ag(birlestir([
-    // kabin tabanı
-    [koy(kutu(1.4, 0.1, 2.0, 0.05), 0, 0.985, 0.33), ic],
-    [koy(kutu(1.5, 0.12, 0.3, 0.06), 0, 1.04, -0.62), 0x2f3e49],
-    ...koltuk(0.37, 0.05),
-    [koy(kutu(1.3, 0.16, 0.42, 0.07), 0, 1.04, 0.86), deri],
-    [koy(kutu(1.3, 0.4, 0.16, 0.07), 0, 1.2, 1.12, 0.14), deri],
-    // ön cam çerçevesi
-    [koy(kutu(0.07, 0.66, 0.07, 0.03), -0.72, 1.24, -0.66, 0.5), 0xe3eae7],
-    [koy(kutu(0.07, 0.66, 0.07, 0.03), 0.72, 1.24, -0.66, 0.5), 0xe3eae7],
-    [koy(kutu(1.51, 0.075, 0.08, 0.03), 0, 1.52, -0.505), 0xe3eae7],
-    // direksiyon
-    [koy(new T.TorusGeometry(0.17, 0.028, 10, 28), -0.37, 1.24, -0.42, -0.5), 0x141c21],
-    // aynalar
-    [koy(kutu(0.2, 0.13, 0.1, 0.045), -0.93, 1.16, -0.62), 0xf8fbfa],
-    [koy(kutu(0.2, 0.13, 0.1, 0.045), 0.93, 1.16, -0.62), 0xf8fbfa],
-    // tampon ve ızgara
-    [koy(kutu(1.2, 0.16, 0.1, 0.045), 0, 0.45, -2.06), 0x2a3438],
-    [koy(kutu(1.3, 0.13, 0.1, 0.045), 0, 0.42, 2.09), 0x2a3438],
-    [koy(kutu(1.76, 0.06, 1.55, 0.028), 0, 0.33, 0), 0x2a3438],
-  ]), mat(0xffffff, { vertexColors: true, roughness: 0.6 })));
-
-  const cam = mat(0xbfe9e0, { transparent: true, opacity: 0.28, roughness: 0.08 });
-  const cm = ag(koy(new T.PlaneGeometry(1.4, 0.6), 0, 1.24, -0.655, 0.5 - 0.0), cam, false);
-  cam.side = T.DoubleSide; sasi.add(cm);
-
-  // farlar ve stoplar
-  const far = mat(0xfff3cf, { emissive: 0xffe29a, emissiveIntensity: 0.35, roughness: 0.3 });
-  const stop = mat(0xc92f25, { emissive: 0xe2463b, emissiveIntensity: 0.25, roughness: 0.35 });
-  for (const x of [-0.6, 0.6]) {
-    const f = ag(new T.SphereGeometry(1, 24, 16), far, false); f.scale.set(0.17, 0.13, 0.07); f.position.set(x, 0.68, -2.02); sasi.add(f);
-    const s = ag(kutu(0.3, 0.14, 0.08, 0.035), stop, false); s.position.set(x, 0.76, 2.08); sasi.add(s);
-  }
-  // sarı L levhası
-  const L = tuval(256, 128, (c, w, h) => {
-    c.fillStyle = '#FFC21A'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#1D2A31'; c.font = '800 104px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('L', w / 2, h / 2 + 8);
-  });
-  const lk = ag(kutu(0.62, 0.3, 0.14, 0.05), mat(0xffc21a, { roughness: 0.5 })); lk.position.set(0, 1.72, -0.48); sasi.add(lk);
-  const lm = mat(0xffffff, { map: L, roughness: 0.5 });
-  for (const [z, ry] of [[-0.556, Math.PI], [-0.404, 0]]) { const p = ag(new T.PlaneGeometry(0.5, 0.25), lm, false); p.position.set(0, 1.72, z); p.rotation.y = ry; sasi.add(p); }
-
-  // kapıdaki yazı
-  const yz = tuval(1024, 256, (c, w, h) => {
-    c.fillStyle = '#0D9259'; c.font = '800 150px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ehliyetle', w / 2, h / 2);
-  });
-  const ym = mat(0xffffff, { map: yz, transparent: true, roughness: 0.5 });
-  for (const yon of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(1.5, 0.375), ym); p.position.set(yon * 0.878, 0.68, 0); p.rotation.y = (yon * Math.PI) / 2; sasi.add(p); }
-
-  // plaka
-  const pl = tuval(512, 112, (c, w, h) => {
-    c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#1A4FA8'; c.fillRect(0, 0, 52, h);
-    c.fillStyle = '#161A1C'; c.font = '700 84px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('EHLİYET', w / 2 + 24, h / 2 + 6);
-  });
-  const pm = mat(0xffffff, { map: pl });
-  const pk = new T.Mesh(new T.PlaneGeometry(0.62, 0.136), pm); pk.position.set(0, 0.6, 2.115); sasi.add(pk);
+  // kapıdaki yazı gövdenin eğrisini izler
+  { const g = G['kurs.yazi'], p = g.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[i * 2] = 0.5 + ((p.getX(i) > 0 ? -1 : 1) * p.getZ(i)) / 1.24; uv[i * 2 + 1] = (p.getY(i) - 0.36) / 0.25; }
+    g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    const t = tuval(1024, 206, (c, w, h) => { c.fillStyle = '#fbf6e8'; c.font = '800 178px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '-7px'; c.fillText('ehliyetle', w / 2, h / 2 - 6); });
+    sasi.add(ag(g, mat(0xffffff, { map: t, transparent: true, roughness: 0.4 }), false)); }
+  // sarı tabelanın L harfi ve plaka
+  const L = tuval(256, 112, (c, w, h) => { c.fillStyle = '#17242b'; c.font = '800 104px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('L', w / 2, h / 2 + 6); });
+  for (const [z, ry] of [[-0.5055, Math.PI], [-0.3745, 0]]) { const p = ag(new T.PlaneGeometry(0.46, 0.2), mat(0xffffff, { map: L, transparent: true, roughness: 0.5 }), false); p.position.set(0, 1.72, z); p.rotation.y = ry; sasi.add(p); }
+  const pl = tuval(512, 112, (c, w, h) => { c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, 0, w, h, 12); c.fill(); c.fillStyle = '#1A4FA8'; c.beginPath(); c.roundRect(0, 0, 54, h, [12, 0, 0, 12]); c.fill(); c.fillStyle = '#fff'; c.font = '700 26px Sora, sans-serif'; c.textAlign = 'center'; c.fillText('TR', 27, h - 16); c.fillStyle = '#161A1C'; c.font = '700 80px Sora, sans-serif'; c.textBaseline = 'middle'; c.fillText('EHLİYET', w / 2 + 26, h / 2 + 5); });
+  const pk = ag(new T.PlaneGeometry(0.58, 0.127), mat(0xffffff, { map: pl, transparent: true, roughness: 0.45 }), false); pk.position.set(0, 0.655, 2.118); sasi.add(pk);
 
   // gece far hüzmesi: yere düşen ışık
   const huzme = new T.Mesh(new T.PlaneGeometry(5.4, 13), kivir(new T.MeshBasicMaterial({
@@ -328,116 +298,64 @@ export function arabaYap() {
     }),
   })));
   huzme.rotation.x = -Math.PI / 2; huzme.position.set(0, 0.05, -8.4); kok.add(huzme);
-
-  return { kok, sasi, teker: tekerlekler(kok), far, stop, huzme };
+  return { kok, sasi, teker: tekerlekler(G, kok), far, stop, huzme };
 }
 
-/** Park etmiş, üstü kapalı sade araba. */
-export function digerAraba(renk) {
-  const kok = new T.Group();
-  kok.add(ag(govdeGeo(), mat(renk, { roughness: 0.32 })));
-  const s = new T.Shape();
-  s.moveTo(-0.72, 0).quadraticCurveTo(-0.3, 0.5, 0.05, 0.54).lineTo(0.85, 0.54).quadraticCurveTo(1.2, 0.5, 1.5, 0).lineTo(-0.72, 0);
-  const cam = new T.ExtrudeGeometry(s, { depth: 1.14, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.05, bevelSegments: 3 }).translate(0, 0.97, -0.57).rotateY(-Math.PI / 2);
-  kok.add(ag(yumusat(cam), mat(0x24343e, { roughness: 0.15 })));
-  const tavan = ag(kutu(1.2, 0.1, 1.02, 0.045), mat(renk, { roughness: 0.32 })); tavan.position.set(0, 1.555, 0.46); kok.add(tavan);
-  const u = birlestir([-0.6, 0.6].flatMap((x) => [[koy(kutu(0.3, 0.15, 0.08, 0.035), x, 0.7, -2.02), 0xfff0c4], [koy(kutu(0.3, 0.14, 0.08, 0.035), x, 0.76, 2.08), 0xc92f25]]));
-  kok.add(ag(u, mat(0xffffff, { vertexColors: true })));
-  tekerlekler(kok);
-  return kok;
+/** Park etmiş, üstü kapalı araba. */
+export function digerAraba(G, renk, hafif) {
+  const kok = new T.Group(); temas(kok);
+  kok.add(ag(G['hatch.boya'], golgeli(cila(renk, hafif), { kosePuruz: false, anahtar: 'hatch' })), ag(G['hatch.detay'], detay()));
+  tekerlekler(G, kok); return kok;
 }
 
 // ---------------------------------------------------------------- yol kenarı
 
-export function isikYap() {
-  const kok = new T.Group();
-  const p = [
-    [koy(silindir(0.075, 0.09, 3.2, 20), 0, 1.6, 0), 0xe4ece8],
-    [koy(silindir(0.22, 0.26, 0.14, 24), 0, 0.07, 0), 0x2a3438],
-    [koy(kutu(0.82, 2.1, 0.5, 0.2, 5), 0, 3.7, 0), 0x27333a],
-  ];
-  for (const y of [4.34, 3.7, 3.06]) {
-    p.push([koy(silindir(0.275, 0.275, 0.06, 32), 0, y, 0.25, Math.PI / 2), 0x151c20]);
-    p.push([koy(new T.CylinderGeometry(0.31, 0.31, 0.3, 28, 1, true, Math.PI / 2, Math.PI), 0, y, 0.38, Math.PI / 2), 0x11181c]);
-  }
-  const m = mat(0xffffff, { vertexColors: true, roughness: 0.55 }); m.side = T.DoubleSide;
-  kok.add(ag(birlestir(p), m));
-  const cam = [[4.34, 0xff4b3e], [3.7, 0xffb31a], [3.06, 0x2fe08a]].map(([y, c]) => {
-    const l = ag(new T.SphereGeometry(0.235, 28, 18), mat(c, { emissive: c, emissiveIntensity: 0, roughness: 0.25 }), false);
-    l.scale.z = 0.4; l.position.set(0, y, 0.27); kok.add(l); return l.material;
+export function isikYap(G) {
+  const kok = new T.Group(); kok.add(ag(G['isik.detay'], detay()));
+  const mercek = tuval(128, 128, (c, w) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 2; for (let i = -w; i < 2 * w; i += 9) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i + w, w); c.moveTo(i + w, 0); c.lineTo(i, w); c.stroke(); } });
+  mercek.wrapS = mercek.wrapT = T.RepeatWrapping; mercek.repeat.set(4, 2);
+  const cam = [[4.34, 0xf02314], [3.7, 0xffa812], [3.06, 0x1fd97c]].map(([y, c]) => {
+    const l = ag(new T.SphereGeometry(0.262, 28, 14), mat(c, { emissive: c, emissiveIntensity: 0, roughness: 0.18, map: mercek, emissiveMap: mercek }), false);
+    l.scale.z = 0.3; l.position.set(0, y, 0.3); kok.add(l); return l.material;
   });
+  const hale = new T.Mesh(new T.PlaneGeometry(2.6, 2.6), kivir(new T.MeshBasicMaterial({ map: tuval(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.22, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }))); hale.position.z = 0.42; kok.add(hale);
   /** a: yanan ışık (0 kırmızı, 1 sarı, 2 yeşil) */
-  const yak = (a) => cam.forEach((x, i) => { const v = Math.max(0, 1 - Math.abs(a - i) * 2.2); x.emissiveIntensity = 0.06 + v * 1.15; x.color.set([0xff4b3e, 0xffb31a, 0x2fe08a][i]).multiplyScalar(0.3 + 0.7 * v); });
-  yak(0);
-  return { kok, yak };
+  const R = [0xf02314, 0xffa812, 0x1fd97c], yak = (a) => { cam.forEach((x, i) => { const v = Math.max(0, 1 - Math.abs(a - i) * 2.2); x.emissiveIntensity = 0.03 + v * 0.95; x.color.set(R[i]).multiplyScalar(0.22 + 0.25 * v); }); const i = Math.round(a); hale.position.y = [4.34, 3.7, 3.06][i]; hale.material.color.set(R[i]).multiplyScalar(0.55 * Math.max(0, 1 - Math.abs(a - i) * 2.2)); };
+  yak(0); return { kok, yak };
 }
 
-/** Direkli levha: ön yüz çizim, arka yüz gri. s: levha boyu, h: levhanın alt kenarı. */
+/** Direkli levha: ön yüz çizim, arka yüz gri sac. s: levha boyu, h: levhanın alt kenarı. */
 export function levhaYap(doku, s = 1.4, h = 1.9) {
-  const kok = new T.Group();
-  const on = mat(0xffffff, { map: doku, alphaTest: 0.5, roughness: 0.5, emissive: 0xffffff, emissiveMap: doku, emissiveIntensity: 0.38 });
-  const arka = mat(0x9fb0a8, { map: doku, alphaTest: 0.5, metalness: 0.2 });
-  const g = new T.PlaneGeometry(s, s);
-  for (let i = 0; i < 4; i++) { const a = ag(g, arka); a.position.set(0, h + s / 2, -0.012 * i); a.castShadow = i === 0; if (i === 3) a.rotation.y = Math.PI; a.receiveShadow = false; kok.add(a); }
-  const o = ag(g, on); o.position.set(0, h + s / 2, 0.012); o.castShadow = false; kok.add(o);
+  const kok = new T.Group(), g = new T.PlaneGeometry(s, s);
+  const on = mat(0xffffff, { map: doku, alphaTest: 0.5, roughness: 0.32, emissive: 0xffffff, emissiveMap: doku, emissiveIntensity: 0.22 });
+  const arka = kivir(new T.MeshStandardMaterial({ color: 0xaab3b2, roughness: 0.5, metalness: 0.4, map: doku, alphaTest: 0.5 })); { const o = arka.onBeforeCompile; arka.userData.anahtar = 'sac'; arka.onBeforeCompile = (x, r) => { o(x, r); x.fragmentShader = x.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= texture2D(map, vMapUv).a;'); }; }
+  for (let i = 0; i < 4; i++) { const a = ag(g, arka); a.position.set(0, h + s / 2, -0.011 * i); a.castShadow = i === 0; if (i === 3) a.rotation.y = Math.PI; a.receiveShadow = false; kok.add(a); }
+  const o = ag(g, on); o.position.set(0, h + s / 2, 0.011); o.castShadow = false; kok.add(o);
+  const boy = h + s * 0.78, sac = 0xa7b0b0;
   kok.add(ag(birlestir([
-    [koy(silindir(0.055, 0.065, h + s * 0.6, 16), 0, (h + s * 0.6) / 2, -0.1), 0xe4ece8],
-    [koy(silindir(0.16, 0.2, 0.1, 20), 0, 0.05, -0.1), 0x2a3438],
-  ]), mat(0xffffff, { vertexColors: true, roughness: 0.5 })));
+    [koy(silindir(0.045, 0.045, boy, 18), 0, boy / 2, -0.1), sac], [koy(new T.SphereGeometry(0.047, 16, 8, 0, 6.3, 0, 1.6), 0, boy, -0.1), 0x59656a],
+    ...[0.3, 0.68].flatMap((k) => [[koy(kutu(s * 0.42, 0.05, 0.03, 0.01, 1), 0, h + s * k, -0.05), sac], [koy(kutu(0.13, 0.07, 0.13, 0.02, 1), 0, h + s * k, -0.1), 0x8b9696]]),
+    [koy(kutu(0.42, 0.14, 0.42, 0.04, 2), 0, 0.05, -0.1), 0xb4b3aa], [koy(silindir(0.075, 0.09, 0.05, 18), 0, 0.14, -0.1), 0x59656a],
+  ]), mat(0xffffff, { vertexColors: true, roughness: 0.42, metalness: 0.35 })));
   return kok;
 }
 
-/** Uygulamadaki kurs binası çiziminin üç boyutlu hali. Ön yüzü +z. */
-export function binaYap() {
-  const kok = new T.Group();
-  const duvar = 0xffe7bf, kenar = 0xf4cf90, yesil = 0x0d9259, cam = 0x9fd4ea, cerceve = 0xffffff;
-  const p = [
-    [koy(kutu(8.6, 0.3, 5.4, 0.08), 0, 0.15, 0), 0xd9e4de],
-    [koy(kutu(7.6, 4.1, 4.4, 0.12), 0, 2.3, -0.2), duvar],
-    [koy(kutu(8.0, 0.42, 4.8, 0.1), 0, 4.5, -0.2), kenar],
-    [koy(kutu(7.7, 0.35, 0.16, 0.05), 0, 0.5, 2.02), kenar],
-    // kapı
-    [koy(kutu(1.5, 2.5, 0.14, 0.06), 0, 1.55, 2.02), cerceve],
-    [koy(kutu(1.2, 2.2, 0.16, 0.05), 0, 1.5, 2.04), 0x2d6fb8],
-    [koy(kutu(0.9, 1.1, 0.18, 0.05), 0, 1.9, 2.05), cam],
-    [koy(new T.SphereGeometry(0.06, 12, 8), 0.44, 1.4, 2.15), 0xffc533],
-  ];
-  for (const x of [-2.4, 2.4]) {
-    p.push([koy(kutu(1.9, 1.7, 0.14, 0.06), x, 1.95, 2.02), cerceve]);
-    for (const dx of [-0.42, 0.42]) p.push([koy(kutu(0.74, 1.42, 0.16, 0.04), x + dx, 1.95, 2.04), cam]);
-    p.push([koy(kutu(2.1, 0.12, 0.34, 0.04), x, 1.05, 2.12), kenar]);
-  }
-  // çizgili tente
-  for (let i = 0; i < 14; i++) p.push([koy(kutu(0.55, 0.09, 1.15, 0.03, 1), -3.575 + i * 0.55, 3.15, 2.45, 0.42), i % 2 ? 0xffffff : 0xff7a1a]);
-  // bayrak direği
-  p.push([koy(silindir(0.045, 0.05, 2.2, 12), 3.2, 5.7, 0.4), 0xe4ece8]);
-  p.push([koy(kutu(1.0, 0.58, 0.05, 0.02, 1), 3.74, 6.45, 0.4), 0xffb31a]);
-  kok.add(ag(birlestir(p), mat(0xffffff, { vertexColors: true, roughness: 0.75 })));
-  const t = tuval(1024, 192, (c, w, h) => {
-    c.fillStyle = '#0D9259'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#fff'; c.font = '800 104px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SÜRÜCÜ KURSU', w / 2, h / 2 + 8);
-  });
-  const tb = ag(kutu(5.1, 1.0, 0.26, 0.1), mat(yesil)); tb.position.set(0, 4.95, 2.1); kok.add(tb);
-  const tm = mat(0xffffff, { map: t });
-  const ty = new T.Mesh(new T.PlaneGeometry(4.75, 0.89), tm); ty.position.set(0, 4.95, 2.24); kok.add(ty);
-  return kok;
+/** Kurs binası. Ön yüzü +z. */
+export function binaYap(G) {
+  const kok = new T.Group(); kok.add(ag(G['bina.detay'], detay()));
+  const t = tuval(1024, 192, (c, w, h) => { c.fillStyle = '#fffdf4'; c.font = '800 108px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '2px'; c.fillText('SÜRÜCÜ KURSU', w / 2, h / 2 + 8); });
+  const ty = ag(new T.PlaneGeometry(4.9, 0.919), mat(0xffffff, { map: t, transparent: true, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 }), false); ty.position.set(0, 3.9, 2.226); kok.add(ty);
+  // bayrak
+  const bt = tuval(256, 160, (c, w, h) => { c.fillStyle = '#ffc533'; c.fillRect(0, 0, w, h); c.fillStyle = '#063b29'; c.font = '800 118px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('L', w / 2, h / 2 + 8); });
+  const bg = new T.PlaneGeometry(1.25, 0.78, 12, 1), bp = bg.attributes.position; const b = ag(bg, mat(0xffffff, { map: bt, side: T.DoubleSide, roughness: 0.8 })); b.position.set(3.95, 6.98, 0.9); kok.add(b);
+  return { kok, dalgalan(t2) { for (let i = 0; i < bp.count; i++) { const x = bp.getX(i) + 0.625; bp.setZ(i, Math.sin(x * 4.5 - t2 * 5) * 0.11 * x); } bp.needsUpdate = true; bg.computeVertexNormals(); } };
 }
 
 /** Bitiş kapısı: yolun iki yanında ayak, üstte sarı pankart. */
-export function kapiYap(yazi) {
-  const kok = new T.Group();
-  const p = [];
-  for (const x of [-5.6, 5.6]) {
-    p.push([koy(kutu(1.3, 0.4, 1.3, 0.1), x, 0.2, 0), 0x2a3438]);
-    for (let i = 0; i < 6; i++) p.push([koy(kutu(0.62, 1.02, 0.62, 0.06), x, 0.9 + i * 1.0, 0), i % 2 ? 0xffffff : 0xff7a1a]);
-  }
-  kok.add(ag(birlestir(p), mat(0xffffff, { vertexColors: true })));
-  const b = ag(kutu(12.6, 2.1, 0.5, 0.2, 4), mat(0xffc533, { roughness: 0.5 })); b.position.y = 7.0; kok.add(b);
-  const t = tuval(2048, 300, (c, w, h) => {
-    c.fillStyle = '#063B29'; c.font = '800 214px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '-6px'; c.fillText(yazi, w / 2, h / 2 + 12);
-  });
-  const m = mat(0xffffff, { map: t, transparent: true });
-  const y = new T.Mesh(new T.PlaneGeometry(11.6, 1.7), m); y.position.set(0, 7.0, 0.27); kok.add(y);
+export function kapiYap(G, yazi) {
+  const kok = new T.Group(); kok.add(ag(G['kapi.detay'], detay()));
+  const t = tuval(2048, 300, (c, w, h) => { c.fillStyle = '#063B29'; c.font = '800 214px Sora, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '-6px'; c.fillText(yazi, w / 2, h / 2 + 12); });
+  const y = new T.Mesh(new T.PlaneGeometry(10.6, 1.553), mat(0xffffff, { map: t, transparent: true, roughness: 0.7 })); y.position.set(0, 7.27, 0.225); kok.add(y);
   return kok;
 }
 

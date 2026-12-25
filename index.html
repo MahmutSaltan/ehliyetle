@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/img/koni.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="assets/img/ikon-180.png">
 <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.className='uc';const y=(o)=>document.head.append(Object.assign(document.createElement('link'),o));y({rel:'preload',as:'image',fetchPriority:'high',href:`assets/img/afis-${matchMedia('(min-aspect-ratio:1/1)').matches?'yatay':'dikey'}.webp`});for(const f of['three','modeller','park','dunya'])y({rel:'modulepreload',href:`assets/js/${f}.js`})}</script>
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.className='uc';const y=(o)=>document.head.append(Object.assign(document.createElement('link'),o));y({rel:'preload',as:'image',fetchPriority:'high',href:`assets/img/afis-${matchMedia('(min-aspect-ratio:1/1)').matches?'yatay':'dikey'}.webp`});for(const f of['three','modeller','model','manzara','park','dunya'])y({rel:'modulepreload',href:`assets/js/${f}.js`});y({rel:'preload',as:'fetch',crossOrigin:'',href:'assets/model/ilk.gz'})}</script>
 <script type="module" src="assets/js/site.js"></script>
 </head>
 <body>
@@ -41,13 +41,14 @@
 
 <div id="afis" aria-hidden="true"></div>
 <canvas id="sahne" aria-hidden="true"></canvas>
+<div id="perde" aria-hidden="true"></div>
 <canvas id="on" aria-hidden="true"></canvas>
 
 <main>
 <div class="yolculuk" id="yolculuk">
 
   <section class="durak giris" id="giris" data-ad="Başlangıç" style="--b:175vh">
-    <div class="sabit"><div class="yazi">
+    <div class="sabit"><div class="yazi gor">
       <h1><small>Ehliyet sınavına</small><b>baştan sona</b><br>hazırlan</h1>
       <p>Dersler, sorular, levhalar ve deneme sınavı tek uygulamada.</p>
       <p class="magaza"><b>Yakında</b> App Store ve Google Play’de</p>

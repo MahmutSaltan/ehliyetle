@@ -4,13 +4,36 @@ import './menu.js';
 const $ = (id) => document.getElementById(id), kok = document.documentElement;
 const sikis = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const yolculuk = $('yolculuk'), duraklar = [...yolculuk.children], N = duraklar.length;
-const uc = kok.classList.contains('uc');
+const uc = kok.classList.contains('uc'); if (uc) kok.classList.add('hareket');
 
 // ---------------------------------------------------------------- ilerleme çubuğu
 const rota = $('rota'), liste = rota.querySelector('ol');
-liste.innerHTML = duraklar.map((d) => `<li><a href="#${d.id}"><span>${d.dataset.ad}</span></a></li>`).join('')
-  + `<li class="gecilen" aria-hidden="true"></li><li class="oto" aria-hidden="true"><svg viewBox="0 0 76 36"><g transform="translate(76 0) scale(-1 1)"><path d="M4 26.5L3.2 21Q3 17.2 7.6 16.3L19.5 14.6Q25.5 8.4 31.5 6.9Q34 6.3 37 6.3L51 6.3Q57.5 6.3 61.5 10.2L66 14.6Q72.6 15.6 73.8 19.2L74 26Q74 28 72 28L6 28Q4 28 4 26.5Z" fill="#fff"/><path d="M21.6 14.4Q26.6 9.4 31.8 8.4L39.6 8.2V14.4ZM42.6 8.2H50.6Q55.8 8.4 59.4 11.6L62 14.4H42.6Z" fill="#2b414e"/><rect x="38" y="0" width="15" height="6" rx="1.6" fill="#ffc21a"/><circle cx="17" cy="27" r="7" fill="#10181c"/><circle cx="17" cy="27" r="3.6" fill="#d7dee2"/><circle cx="59" cy="27" r="7" fill="#10181c"/><circle cx="59" cy="27" r="3.6" fill="#d7dee2"/></g></svg></li><li class="ipucu">Kaydır, yola çıkalım</li>`;
-const noktalar = [...liste.querySelectorAll('a')], gecilen = liste.querySelector('.gecilen'), oto = liste.querySelector('.oto');
+// durakların levhaları: uygulamadaki çizimlerin küçük boyda okunan halleri
+const LEVHA = {
+  giris: '<rect x="27" y="2" width="46" height="96" rx="15" fill="#10181b" stroke="#fff" stroke-width="5"/><circle cx="50" cy="23" r="10.5" fill="#5a2420"/><circle cx="50" cy="50" r="10.5" fill="#5c4514"/><circle cx="50" cy="77" r="11.5" fill="#35e08d"/>',
+  dersler: '<path d="M50 5 96 87q2 6-4 6H8q-6 0-4-6Z" fill="#d7261e"/><path d="M50 24 82 82H18Z" fill="#fff"/><g fill="none" stroke="#161a1c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="m43 53-4 13-6 11M39 66l8 11M42 54l9 6M60 57l-2 10-5 10M58 67l6 10"/></g><circle cx="45" cy="45" r="5" fill="#161a1c"/><circle cx="61" cy="50" r="4.4" fill="#161a1c"/>',
+  soru: '<path d="M31 3h38l28 28v38L69 97H31L3 69V31Z" fill="#fff"/><path d="M33.500 9h33L91 33.500v33L66.500 91h-33L9 66.500v-33Z" fill="#d7261e"/><text x="50" y="61.500" font-size="30" fill="#fff" textLength="68" lengthAdjust="spacingAndGlyphs">DUR</text>',
+  levhalar: '<path d="M5 12Q3 6 9 6h82q6 0 4 6L52 91q-2 4-4 0Z" fill="#d7261e"/><path d="M22 18h56L50 70Z" fill="#fff"/>',
+  deneme: '<circle cx="50" cy="50" r="47" fill="#d7261e"/><circle cx="50" cy="50" r="36" fill="#fff"/><text x="50" y="65" font-size="41" fill="#161a1c">50</text>',
+  park: '<rect x="4" y="4" width="92" height="92" rx="14" fill="#1a4fa8" stroke="#fff" stroke-width="4"/><text x="50" y="75" font-size="70" fill="#fff">P</text>',
+  kurs: '<rect x="2" y="20" width="96" height="60" rx="16" fill="#ffc533" stroke="#fff" stroke-width="4"/><text x="50" y="68" font-size="50" fill="#17242b">L</text>',
+  bitis: '<path d="M50 98V5" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M53 8h69v50H53Z" fill="#fff"/><path d="M53 8h17v17H53ZM88 8h17v17H88ZM70 25h18v17H70ZM105 25h17v17h-17ZM53 42h17v16H53ZM88 42h17v16H88Z" fill="#10181b"/>',
+};
+const OTO = `<svg viewBox="0 0 128 66"><g class="gvd">
+  <path d="M86 27 77 8.500q-1-2 1-2l2.500 0L95 28Z" fill="#cfe9e6" opacity=".45"/><path d="M78.500 6 94 29" stroke="#f4eedf" stroke-width="3.200" stroke-linecap="round"/>
+  <g class="kn"><path d="M59 31 64 9.500q.6-2 2.600-2h3q2 0 2.600 2L77 31Z" fill="#ff7a1a"/><path d="M61.300 21h13.500l1.200 5H60.200Z" fill="#fff"/><circle cx="72.600" cy="15.600" r="2.900" fill="#fff"/><circle cx="73.500" cy="15.700" r="1.500" fill="#161a1c"/></g>
+  <path d="M44 31V17.500q0-2.500 2.500-2.500h3.500q2.500 0 3 2.500L55 31Z" fill="#b8692a"/>
+  <path d="M10 27q0-9 10-9.500l15 0q6 .5 6 6v6H12Z" fill="#1f4a3a"/><path d="M12 23.500h28" stroke="#163629" stroke-width="1.400"/>
+  <path d="M6 45Q3 44 3.500 38L5 31.500Q6 28 11 27.800L84 27.500Q104 28 116 33q6 2.500 7 8l.5 4Z" fill="#f4eedf"/>
+  <path d="M3.300 41.500 123.300 41.500 124 48Q124 53 119 53L9 53Q3.500 53 3.300 48Z" fill="#0d7a4c"/><path d="M3.400 41.500H123.300" stroke="#dfe5e4" stroke-width="1.800"/>
+  <path d="M46.500 28v21q0 2 2 2h30q2 0 2-2V28" fill="none" stroke="#0a2a1d" stroke-opacity=".34" stroke-width="1.200"/><path d="M50 33.500h7" stroke="#9aa7a8" stroke-width="2" stroke-linecap="round"/>
+  <rect x="1" y="45" width="13" height="5" rx="2.500" fill="#d9e0e1"/><rect x="114" y="45" width="13" height="5" rx="2.500" fill="#d9e0e1"/>
+  <circle cx="117" cy="36.500" r="4.800" fill="#fff6dc" stroke="#c6d0d1" stroke-width="1.600"/><rect x="3.600" y="32.500" width="4.500" height="7.500" rx="2.200" fill="#d2261c"/>
+  <rect x="72" y="-3.500" width="16" height="9" rx="2.600" fill="#ffc21a" transform="translate(-3 1.500)"/><path d="M75.500-.3v4.300h3" fill="none" stroke="#17242b" stroke-width="1.500"/></g>
+  ${[27, 101].map((x) => `<path d="M${x - 14.500} 51a14.500 14.500 0 0 1 29 0Z" fill="#10181b"/><g class="tkr" style="transform-origin:${x}px 53px"><circle cx="${x}" cy="53" r="11.500" fill="#17191b"/><circle cx="${x}" cy="53" r="8.300" fill="#ece7da"/><circle cx="${x}" cy="53" r="6.600" fill="#17191b"/><circle cx="${x}" cy="53" r="5.900" fill="#f3efe4"/>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x}" cy="49" r="1.050" fill="#3a4446" transform="rotate(${a} ${x} 53)"/>`).join('')}<circle cx="${x}" cy="53" r="2.300" fill="#b9c4c6"/></g>`).join('')}</svg>`;
+liste.innerHTML = '<li class="yol" aria-hidden="true"><i></i></li>' + duraklar.map((d) => `<li class="d"><a href="#${d.id}"><svg viewBox="0 0 100 100" aria-hidden="true">${LEVHA[d.id]}</svg><span>${d.dataset.ad}</span></a></li>`).join('')
+  + `<li class="oto" aria-hidden="true">${OTO}</li><li class="ipucu" aria-hidden="true">${matchMedia('(hover:hover)').matches ? 'Kaydır ya da arabayı sürükle' : 'Kaydır ya da arabayı çek'}</li>`;
+const noktalar = [...liste.querySelectorAll('.d a')], gecilen = liste.querySelector('.yol i'), oto = liste.querySelector('.oto');
 
 // ---------------------------------------------------------------- kaydırma → P
 let olcu = [], ekran = innerHeight;
@@ -22,19 +45,30 @@ const hesapla = (y) => {
   return i + (p < kal ? (0.7 * p) / kal : 0.7 + (0.3 * (p - kal)) / (1 - kal));
 };
 
+/** hesapla'nın tersi: yolun bu noktası için sayfanın neresine gidilir. */
+const nereye = (P) => { const i = Math.min(N - 1, Math.floor(P)), f = Math.min(P - i, 0.98), o = olcu[i], kal = 1 - ekran / o.boy; return o.ust + (f < 0.7 ? (f / 0.7) * kal : kal + ((f - 0.7) / 0.3) * (1 - kal)) * o.boy; };
+
 const yazilar = duraklar.map((d) => d.querySelector('.yazi'));
 const alt = $('ozellikler'), ust = $('ust');
 
+let sonDurak = -1, etiket = 0;
 function sayfa(P) {
-  // yazılar: gelirken belirir, giderken söner
+  // yazılar kaydırmayla solmaz: sırası gelince belirir, geçince kaybolur; arada yarı saydam kalmaz
+  let gorunen = false;
   for (let i = 0; i < N; i++) {
-    const f = P - i, gel = i === 0 ? 1 : sikis((f + 0.13) / 0.13), git = i === N - 1 ? 1 : 1 - sikis((f - 0.7) / 0.13), tunel = i === 3 && uc ? 1 - sikis((f - 0.1) / 0.06) * (1 - sikis((f - 0.47) / 0.06)) : 1, a = Math.min(gel, git, tunel);
-    const y = yazilar[i]; y.style.opacity = a; y.style.visibility = a < 0.01 ? 'hidden' : '';
+    const f = P - i, a = (i === 0 || f > -0.07) && (i === N - 1 || f < 0.76) && !(i === 3 && uc && f > 0.12 && f < 0.5);
+    yazilar[i].classList.toggle('gor', a); gorunen ||= a;
   }
-  const x = sikis(P / (N - 1)) * 100;
-  gecilen.style.width = oto.style.left = x + '%';
-  noktalar.forEach((n, i) => { n.classList.toggle('gecti', P >= i - 0.04); });
-  rota.classList.toggle('basta', P < 0.12); ust.classList.toggle('gunes', P > 6.93);
+  kok.classList.toggle('yazisiz', !gorunen); kok.classList.toggle('safak', P > 6.9);
+  const x = suruk ?? sikis(P / (N - 1)); rota.style.setProperty('--x', x); rota.style.setProperty('--don', x * 9000 + 'deg');
+  const d = Math.min(N - 1, Math.floor((suruk === null ? P : x * (N - 1)) + 0.1));
+  if (d !== sonDurak) {
+    kok.dataset.durak = d;
+    noktalar.forEach((n, i) => { n.classList.toggle('gecti', i <= d); n.classList.toggle('simdi', i === d); if (i === d) n.setAttribute('aria-current', 'step'); else n.removeAttribute('aria-current'); });
+    // yeni durağın adı bir süre görünür
+    if (sonDurak >= 0) { rota.classList.add('adli'); clearTimeout(etiket); etiket = setTimeout(() => rota.classList.remove('adli'), 1800); } sonDurak = d;
+  }
+  rota.classList.toggle('basta', P < 0.12 && suruk === null); ust.classList.toggle('gunes', P > 6.93);
   denemeYaz(P); parkYaz(P);
 }
 
@@ -53,6 +87,20 @@ function parkYaz(P) {
   if (P < 4.8 || P > 6) return;
   const m = P < 5.09 ? 'Yerine yanaş' : P < 5.231 ? 'Sağa kır, geri gel' : P < 5.382 ? 'Şimdi sola topla' : P < 5.44 ? 'Öne al, ortala' : 'Park tamam';
   if (durum.textContent !== m) { durum.textContent = m; durum.classList.toggle('tamam', P >= 5.44); }
+}
+
+// ---------------------------------------------------------------- arabayı sürükleyerek yolda ilerleme
+let suruk = null;
+{
+  let bas = null, tasindi = false;
+  const oran = (e) => { const r = liste.getBoundingClientRect(); return sikis((e.clientX - r.left) / r.width); };
+  const git = (e) => { suruk = oran(e); scrollTo({ top: nereye(suruk * (N - 1)), behavior: 'instant' }); if (!uc) return; rota.style.setProperty('--x', suruk); };
+  rota.addEventListener('pointerdown', (e) => { if (e.button) return; bas = e.clientX; tasindi = false; });
+  addEventListener('pointermove', (e) => { if (bas === null) return; if (!tasindi && Math.abs(e.clientX - bas) > 5) { tasindi = true; rota.setPointerCapture(e.pointerId); rota.classList.add('suruk'); } if (tasindi) git(e); });
+  const birak = () => { if (bas === null) return; bas = null; suruk = null; rota.classList.remove('suruk'); };
+  addEventListener('pointerup', birak); addEventListener('pointercancel', birak);
+  rota.addEventListener('click', (e) => { if (tasindi) { e.preventDefault(); tasindi = false; } }, true);
+  rota.addEventListener('dragstart', (e) => e.preventDefault());
 }
 
 // ---------------------------------------------------------------- soru kartı
@@ -95,7 +143,7 @@ olc(); cubuk();
 new ResizeObserver(() => { olc(); cubuk(); }).observe(document.body);
 
 // ---------------------------------------------------------------- 3B dünya
-if (uc) baslat().catch((e) => { console.error(e); kok.className = 'duz'; dunya = null; for (const y of yazilar) y.style.cssText = ''; });
+if (uc) baslat().catch((e) => { console.error(e); kok.className = 'duz'; dunya = null; });
 
 async function baslat() {
   const canvas = $('sahne'), dar = Math.min(innerWidth, innerHeight) < 700;
@@ -114,13 +162,13 @@ async function baslat() {
 
   // Yavaş cihazda arkadaki yolun çözünürlüğü kademe kademe iner. İnmek hızlandırmıyorsa (iPhone'un
   // düşük güç modu zaten 30 karede tutar) geri alınır ki görüntü boş yere bulanmasın.
-  const taban = Math.min(oran, dar ? 1.5 : 1), sureler = []; let olc_ = false, onceki = 0;
+  const taban = Math.min(oran, dar ? 1.5 : 1), sureler = []; let olc_ = false, onceki = 0, sade = false;
   const hizBak = (ms) => {
     if (!olc_ || ms > 150) return; sureler.push(ms); if (sureler.length < 50) return;
     const orta = sureler.sort((a, b) => a - b)[25]; sureler.length = 0;
     if (onceki && orta > onceki * 0.93) { oran += 0.25; olc_ = false; boyutla(); return; }
     if (orta < 22) { onceki = 0; return; }
-    if (oran - 0.25 < taban) { olc_ = false; return; }
+    if (oran - 0.25 < taban) { if (sade) olc_ = false; else { sade = true; onceki = 0; dunya.sadelestir(); } return; }
     onceki = orta; oran -= 0.25; boyutla();
   };
 
