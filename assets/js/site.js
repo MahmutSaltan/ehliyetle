@@ -51,8 +51,8 @@ function denemeYaz(P) {
 const durum = $('durum');
 function parkYaz(P) {
   if (P < 4.8 || P > 6) return;
-  const m = P < 5.08 ? 'Yerine yanaş' : P < 5.35 ? 'Sağa kır, geri gel' : P < 5.6 ? 'Şimdi sola topla' : 'Park tamam';
-  if (durum.textContent !== m) { durum.textContent = m; durum.classList.toggle('tamam', P >= 5.6); }
+  const m = P < 5.09 ? 'Yerine yanaş' : P < 5.231 ? 'Sağa kır, geri gel' : P < 5.382 ? 'Şimdi sola topla' : P < 5.44 ? 'Öne al, ortala' : 'Park tamam';
+  if (durum.textContent !== m) { durum.textContent = m; durum.classList.toggle('tamam', P >= 5.44); }
 }
 
 // ---------------------------------------------------------------- soru kartı

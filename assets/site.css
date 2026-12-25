@@ -120,7 +120,8 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
   .dersler4{margin-top:12px;padding:12px 15px 14px;max-width:520px}.dersler4 p{font-size:13px}.dersler4 ul{margin-top:9px;gap:9px 20px;grid-template-columns:1fr 1fr}.dersler4 li{grid-template-columns:1fr auto;font-size:14.5px;row-gap:5px}.dersler4 i{grid-column:1/-1;order:3;height:9px}.dersler4 em{font-size:15px}
   .tablo{margin-top:16px;gap:22px}.modlar{margin-top:14px}.modlar li{padding:9px 12px;font-size:14px}.durum{margin-top:12px}.yazi .dugme{margin-top:16px;min-height:50px}
   .soru-durak .sabit{padding-bottom:58px}.soru-durak .yazi{height:100%;display:flex;flex-direction:column;justify-content:space-between}
-  #park .sabit::before{content:"";position:absolute;inset:0 0 44%;background:linear-gradient(#11734f 72%,transparent)}#park .yazi{position:relative}#park .modlar{display:none}
+  /* yazının arkasındaki yolu örter; yazıyla birlikte belirip söner */
+  #park .yazi{position:relative}#park .yazi::before{content:"";position:absolute;z-index:-1;inset:calc(-78px - 60svh) calc(-1*var(--kenar)) auto;height:calc(60svh + max(310px,36svh));background:linear-gradient(#11734f calc(100% - 72px),transparent)}#park .modlar{display:none}
   .soru-durak h2{font-size:clamp(32px,9vw,60px)}.soru{margin-top:12px;padding:14px;border-radius:22px}.soru h3{font-size:16.5px}.soru .kafa img{width:56px;height:56px}.soru .kafa img.genis{width:74px}.sik{margin-top:11px;gap:6px}.sik button{min-height:46px;font-size:14.5px;padding-block:6px}.cevap p{font-size:14px;padding-top:10px}
 }
 @media(max-height:760px) and (min-aspect-ratio:1/1){.yazi h2{font-size:clamp(38px,8.6vh,64px)}.yazi>p{font-size:17px;margin-top:14px}.soru{margin-top:14px;padding:16px}.sik{gap:6px;margin-top:12px}.sik button{min-height:44px}.dersler4,.tablo,.modlar{margin-top:18px}.sabit{padding-block:72px 78px}}

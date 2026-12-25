@@ -5,6 +5,7 @@ import {
   RENK, kivrim, kivir, mat, kutu, birlestir, koy, ag, tuval,
   koniYap, arabaYap, digerAraba, isikYap, levhaYap, binaYap, kapiYap, telefonYap, kartYap,
 } from './modeller.js';
+import { YER, BASLA, parkYeri, tekerIzi } from './park.js';
 
 const { clamp, lerp, smoothstep } = T.MathUtils;
 const yum = (x, a, b) => smoothstep(x, a, b);
@@ -33,11 +34,11 @@ function iz(noktalar) {
 
 // ---------------------------------------------------------------- yolun planı (metre)
 const DUR = 178, KEMER = 226, LAMBA = 392, LARA = 6.4, YUVA = 768, BINA = 850, KAPI = 930;
-const SERIT = 2;
+const SERIT = 2, PARK0 = parkYeri(0).s;
 
-const arabaS = iz([[0, 0], [0.5, 0], [1, 46], [1.7, 118], [2.02, DUR - 7], [2.74, DUR - 7], [3, KEMER - 27], [3.13, KEMER - 17], [3.5, KEMER + 116], [3.72, KEMER + 130], [4, LAMBA - 10], [4.58, LAMBA + 49.5 * LARA], [4.74, LAMBA + 49.5 * LARA + 16], [5.04, YUVA + 6.6]]);
-const cikisS = iz([[5.7, YUVA], [5.81, YUVA + 2.1], [5.97, YUVA + 26], [6.08, BINA - 17], [6.72, BINA - 13], [7.1, KAPI - 9], [8, KAPI - 9]]);
-const capaS = iz([[4.74, LAMBA + 49.5 * LARA + 16], [5.02, YUVA], [5.72, YUVA], [5.84, YUVA + 3], [5.97, YUVA + 26], [6.08, BINA - 17], [6.72, BINA - 13], [7.1, KAPI - 9], [8, KAPI - 9]]);
+const arabaS = iz([[0, 0], [0.5, 0], [1, 46], [1.7, 118], [2.02, DUR - 7], [2.74, DUR - 7], [3, KEMER - 27], [3.13, KEMER - 17], [3.5, KEMER + 116], [3.72, KEMER + 130], [4, LAMBA - 10], [4.58, LAMBA + 49.5 * LARA], [4.74, LAMBA + 49.5 * LARA + 16], [5.04, YUVA + PARK0]]);
+const cikisS = iz([[5.87, YUVA + PARK0], [5.99, YUVA + 26], [6.08, BINA - 17], [6.72, BINA - 13], [7.1, KAPI - 9], [8, KAPI - 9]]);
+const capaS = iz([[4.74, LAMBA + 49.5 * LARA + 16], [5.02, YUVA], [5.74, YUVA], [5.87, YUVA + 4], [5.99, YUVA + 25], [6.08, BINA - 17], [6.72, BINA - 13], [7.1, KAPI - 9], [8, KAPI - 9]]);
 
 // kamera: çapaya göre yer (x, y, z) ve bakış (x, y, z), görüş açısı. Dikey ekranda ikinci liste.
 const kamYatay = iz([
@@ -46,7 +47,7 @@ const kamYatay = iz([
   [2.02, -1.6, 1.9, 9.6, 2.6, 2.0, -7, 38], [2.72, -0.6, 1.9, 9.2, 2.7, 2.0, -7, 38],
   [3, 0.8, 2.5, 9.2, 0.6, 2.2, -10, 50], [3.4, 0.4, 2.5, 8.6, 0, 2.7, -12, 56], [3.7, 1.0, 2.6, 8.8, 0.3, 2.5, -12, 52],
   [4.05, 0.6, 3.9, 10.6, 0, 1.6, -14, 46], [4.55, -0.5, 4.6, 11.4, 0.2, 1.4, -14, 46], [4.74, 0, 4.6, 11, 0.6, 1.2, -12, 44],
-  [5.06, 3.4, 17.5, 4.6, 3.4, 0, -1.4, 40], [5.7, 3.4, 16.2, 4.6, 3.4, 0, -1.2, 40],
+  [5.06, 3.4, 19.6, 4.6, 3.4, 0, -1.6, 40], [5.7, 3.4, 18.4, 4.6, 3.4, 0, -1.0, 40],
   [6.06, 0.4, 3.0, 11, 4.6, 2.6, -14, 44], [6.7, -1.2, 2.8, 9, 5.2, 2.6, -14, 44],
   [7.08, 1.6, 2.0, 11, 0.9, 3.1, -9, 46], [8, 0.9, 1.7, 9.6, 0.9, 3.0, -9, 46],
 ]);
@@ -56,12 +57,12 @@ const kamDikey = iz([
   [2.02, 1.6, 2.6, 12.5, 3.0, 2.4, -7, 46], [2.72, 2.0, 2.6, 12, 3.0, 2.4, -7, 46],
   [3, 1.4, 3, 11, 1.0, 2.4, -10, 58], [3.4, 0.6, 2.8, 9.5, 0.2, 2.9, -12, 66], [3.7, 0.6, 2.8, 9.5, 0.4, 2.7, -12, 62],
   [4.05, 0.8, 4.4, 12, 0.8, 1.6, -14, 56], [4.55, 0.4, 5.0, 12.5, 0.6, 1.4, -14, 56], [4.74, 0.6, 5.0, 12, 1, 1.2, -12, 54],
-  [5.06, 3.3, 21, 5, 3.3, 0, -1.0, 44], [5.7, 3.3, 20, 5, 3.3, 0, -0.8, 44],
+  [5.06, 3.3, 23, 5, 3.3, 0, -1.2, 44], [5.7, 3.3, 22, 5, 3.3, 0, -0.9, 44],
   [6.06, 1.0, 4.2, 14, 6.4, 2.9, -14, 54], [6.7, 0.2, 4.0, 13, 7.4, 2.9, -14, 54],
   [7.08, 0.4, 2.8, 17.5, 0.2, 3.4, -9, 56], [8, 0.2, 2.5, 16.4, 0.1, 3.3, -9, 56],
 ]);
 // görüntüyü yana / aşağı kaydırma (ekranın oranı): yazıya yer açar
-const kayYatay = iz([[0, 0.145, 0.07], [0.35, 0.145, 0.07], [0.95, 0.0, 0.02], [1.7, 0.02, 0.04], [2.02, 0.14, 0.03], [2.72, 0.14, 0.03], [3, 0.1, 0.03], [3.2, 0, 0.04], [3.44, 0, 0.04], [3.7, 0.12, 0.02], [4.05, 0.17, 0.05], [4.74, 0.05, 0.05], [5.06, 0.25, 0], [5.7, 0.25, 0], [6.06, 0.04, 0.03], [6.7, 0.04, 0.03], [7.08, 0.14, 0.05], [8, 0.14, 0.05]]);
+const kayYatay = iz([[0, 0.145, 0.07], [0.35, 0.145, 0.07], [0.95, 0.0, 0.02], [1.7, 0.02, 0.04], [2.02, 0.14, 0.03], [2.72, 0.14, 0.03], [3, 0.1, 0.03], [3.2, 0, 0.04], [3.44, 0, 0.04], [3.7, 0.12, 0.02], [4.05, 0.17, 0.05], [4.74, 0.05, 0.05], [5.06, 0.25, 0], [5.74, 0.25, 0], [6.06, 0.04, 0.03], [6.7, 0.04, 0.03], [7.08, 0.14, 0.05], [8, 0.14, 0.05]]);
 const kayDikey = iz([[0, 0, 0.21], [0.35, 0, 0.21], [0.95, 0, 0.12], [1.7, 0, 0.12], [2.02, 0, -0.2], [2.72, 0, -0.2], [3, 0, 0.13], [3.7, 0, 0.13], [4.05, 0, 0.17], [4.74, 0, 0.17], [5.06, 0, 0.17], [5.7, 0, 0.17], [6.06, 0, 0.12], [6.7, 0, 0.12], [7.08, 0, 0.2], [8, 0, 0.2]]);
 
 // gökyüzü ve ışık: her durağın saati
@@ -161,7 +162,8 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
   serit(420, 0, -0.06, zeminM);
   serit(9.6, 0, -0.03, bankM);
   serit(8.8, 0, 0, yolM);
-  for (const x of [-4.05, 4.05]) serit(0.13, x, 0.012, cizgiM);
+  serit(0.13, -4.05, 0.012, cizgiM); // sağ çizgi park cebinde kesilir
+  serit(0.13, 4.05, 0.012, cizgiM, 300, BAS + YUVA - 20); serit(0.13, 4.05, 0.012, cizgiM, 120, UZ - BAS - YUVA - 20, -YUVA - 20);
 
   const D = new T.Object3D();
   const coklu = (geo, m, liste, golge = true, parca = 1e9) => {
@@ -298,24 +300,20 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
   const cepM = mat(0x3a4a50, { roughness: 0.95, envMapIntensity: 0.3 });
   { const c = new T.Mesh(new T.PlaneGeometry(3.1, 40, 1, 20).rotateX(-Math.PI / 2), cepM); c.position.set(5.65, 0.004, -YUVA); c.receiveShadow = true; sahne.add(c); }
   { const c = ag(kutu(0.32, 0.22, 40, 0.08), mat(0xd9e4de)); c.position.set(7.36, 0.08, -YUVA); sahne.add(c); }
-  const YX = 5.55;
+  const YX = YER.x, YE = YER.yariEn, YB = YER.yariBoy;
   const yuvaM = kivir(new T.MeshBasicMaterial({ color: 0x34d684, transparent: true, opacity: 0.3, depthWrite: false }));
-  const yuva = new T.Mesh(new T.PlaneGeometry(2.7, 6.1).rotateX(-Math.PI / 2), yuvaM); yuva.position.set(YX, 0.03, -YUVA); sahne.add(yuva);
+  const yuva = new T.Mesh(new T.PlaneGeometry(YE * 2, YB * 2).rotateX(-Math.PI / 2), yuvaM); yuva.position.set(YX, 0.03, -YUVA); sahne.add(yuva);
   const cz = [];
-  for (const x of [-1.35, 1.35]) cz.push([koy(new T.BoxGeometry(0.1, 0.02, 6.1), x, 0, 0), 0xffffff]);
-  for (const z of [-3.05, 3.05]) cz.push([koy(new T.BoxGeometry(2.8, 0.02, 0.1), 0, 0, z), 0xffffff]);
+  for (const x of [-YE, YE]) cz.push([koy(new T.BoxGeometry(0.1, 0.02, YB * 2), x, 0, 0), 0xffffff]);
+  for (const z of [-YB, YB]) cz.push([koy(new T.BoxGeometry(YE * 2 + 0.1, 0.02, 0.1), 0, 0, z), 0xffffff]);
   const yuvaC = new T.Mesh(birlestir(cz), mat(0xffffff, { vertexColors: true })); yuvaC.position.set(YX, 0.03, -YUVA); sahne.add(yuvaC);
-  { const m = mat(RENK.turuncu), k = birlestir([-1.35, 1.35].flatMap((x) => [-3.05, 3.05].flatMap((z) => [[koy(new T.CylinderGeometry(0.07, 0.17, 0.46, 18), x, 0.23, z), 0xff7a1a], [koy(new T.CylinderGeometry(0.115, 0.135, 0.12, 18), x, 0.27, z), 0xffffff], [koy(kutu(0.42, 0.06, 0.42, 0.025, 1), x, 0.03, z), 0x2a3438]]))); m.vertexColors = true; m.color.set(0xffffff); const o = ag(k, m); o.position.set(YX, 0, -YUVA); sahne.add(o); }
-  for (const [ds, c] of [[6.3, 0xe2463b], [12.2, 0x3f7ff0], [-6.4, 0x14a3a0], [-12.3, 0xffb31a]]) { const a = digerAraba(c); a.position.set(YX + (ds % 1) * 0.1, 0, -(YUVA + ds)); sahne.add(a); }
-  // sarı kılavuz çizgi: arabanın izleyeceği yol
-  const parkYeri = (u) => {
-    const e = u * u * u * (u * (6 * u - 15) + 10), de = 30 * u * u * (u - 1) * (u - 1), uz = 6.6, dx = YX - SERIT;
-    return { x: SERIT + dx * e, s: YUVA + uz * (1 - u), aci: Math.atan2(dx * de, uz) * 0.92 };
-  };
+  { const m = mat(RENK.turuncu), k = birlestir([-YE, YE].flatMap((x) => [-YB, YB].flatMap((z) => [[koy(new T.CylinderGeometry(0.07, 0.17, 0.46, 18), x, 0.23, z), 0xff7a1a], [koy(new T.CylinderGeometry(0.115, 0.135, 0.12, 18), x, 0.27, z), 0xffffff], [koy(kutu(0.42, 0.06, 0.42, 0.025, 1), x, 0.03, z), 0x2a3438]]))); m.vertexColors = true; m.color.set(0xffffff); const o = ag(k, m); o.position.set(YX, 0, -YUVA); sahne.add(o); }
+  for (const [ds, c] of [[6.4, 0xe2463b], [12.3, 0x3f7ff0], [-6.4, 0x14a3a0], [-12.3, 0xffb31a]]) { const a = digerAraba(c); a.position.set(YX + (ds % 1) * 0.1, 0, -(YUVA + ds)); sahne.add(a); }
+  // sarı kılavuz çizgi: arka tekerleklerin izleyeceği yol
   const izM = kivir(new T.MeshBasicMaterial({ color: 0xffc533, transparent: true })), izler = [];
-  for (const yon of [-0.78, 0.78]) {
+  for (const yon of [-1, 1]) {
     const n = 48, p = [];
-    for (let i = 0; i < n; i++) { const a = parkYeri(i / (n - 1)), c = Math.cos(a.aci), s = Math.sin(a.aci); p.push(new T.Vector3(a.x + yon * c + 1.9 * s, 0.045, -a.s - yon * s + 1.9 * c)); }
+    for (let i = 0; i < n; i++) { const [x, s] = tekerIzi(i / (n - 1), yon); p.push(new T.Vector3(x, 0.045, -YUVA - s)); }
     const o = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p), 90, 0.045, 6), izM); o.scale.y = 0.4; o.position.y = 0.02; sahne.add(o); izler.push(o);
   }
 
@@ -345,7 +343,7 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
 
   const arka = async () => {
     kemer = kemerYap(await dk('levhalar', 4));
-    await Promise.all(['e-yol', 'e-ders', 'e-sonuc', 'e-kurs'].map(async (a) => { E[a] = await dk(a); }));
+    await Promise.all(['e-yol', 'e-ders', 'e-sonuc', 'e-park', 'e-park-menu', 'e-kurs'].map(async (a) => { E[a] = await dk(a); }));
     const kart = async (ad, w, oran, arkaAd) => { const [o, r] = await Promise.all([dk(ad), arkaAd ? dk(arkaAd) : null]); const k = kartYap(o, w, oran, golge, r); k.visible = false; K[ad] = k; (arkaAd ? on : tel.kok).add(k); };
     await Promise.all([
       kart('p-kavsak', 1.95, 0.39), kart('p-kalp', 1.6, 0.4275), kart('p-xp', 0.72, 0.606), kart('p-dersders', 2.05, 0.697),
@@ -359,10 +357,11 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
     }
   };
 
-  // telefonun durakları: giriş ve çıkış aralığı, ekranlar, taşan kartlar [ad, x, y, z, dönüş, başla]
+  // telefonun durakları: giriş ve çıkış aralığı, dy: dikey ekranda aşağı kayma, yer: yatayda merkezden uzaklık (parkta araba görünsün diye ortada), ekranlar, taşan kartlar [ad, x, y, z, dönüş, başla]
   const TEL = [
     { gir: [0.8, 1.05], cik: [1.72, 1.96], dy: -0.075, a: 'e-yol', b: 'e-ders', gecis: [1.3, 1.42], kart: [['p-xp', 0.98, 0.9, 0.55, -0.12, 1.08, 1.3], ['p-kalp', -0.85, -1.25, 0.75, 0.07, 1.14, 1.34], ['p-kavsak', 0.62, 1.32, 0.95, -0.05, 1.44]] },
     { gir: [4.5, 4.64], cik: [4.76, 4.96], a: 'e-sonuc', b: 'e-sonuc', gecis: [9, 10], kart: [['p-dersders', -0.62, -0.98, 0.8, 0.04, 4.6]] },
+    { gir: [5.46, 5.6], cik: [5.75, 5.93], dy: -0.07, yer: 0.115, a: 'e-park', b: 'e-park-menu', gecis: [5.65, 5.71], kart: [] },
     { gir: [6.26, 6.44], cik: [6.74, 6.95], a: 'e-kurs', b: 'e-kurs', gecis: [9, 10], kart: [['p-elif', -0.5, -0.36, 0.85, 0.03, 6.42]] },
   ];
 
@@ -389,11 +388,12 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
     for (let i = 0; i < 7; i++) kY[i] = lerp(kY[i], kD[i], dik);
 
     // araba
-    let s, x = SERIT, aci = 0;
-    const pu = clamp((P - 5.1) / 0.5, 0, 1);
-    if (P < 5.04) s = arabaS(P)[0];
-    else if (P < 5.7) { const p = parkYeri(pu); s = p.s; x = p.x; aci = p.aci; }
-    else { s = cikisS(P)[0]; const u = yum(P, 5.7, 5.84); x = lerp(YX, SERIT, u); aci = Math.sin(clamp((P - 5.7) / 0.17, 0, 1) * Math.PI) * 0.52; }
+    let s, x, aci = 0, teker = 0;
+    // park eder; çıkarken aynı izden geri döner, konilere değmez
+    const pu = P < 5.6 ? clamp((P - 5.08) / 0.36, 0, 1) : 1 - clamp((P - 5.72) / 0.15, 0, 1);
+    if (P < 5.04) { s = arabaS(P)[0]; x = lerp(SERIT, BASLA, yum(P, 4.8, 5)); }
+    else if (P < 5.87) { const p = parkYeri(pu); s = YUVA + p.s; x = p.x; aci = p.aci; teker = p.teker; }
+    else { s = cikisS(P)[0]; x = lerp(BASLA, SERIT, yum(P, 5.87, 6)); }
     const capa = P < 4.74 ? s : capaS(P)[0];
     araba.kok.position.set(x, 0, -s); araba.kok.rotation.y = aci;
     const ds = s - oncekiS; donus += ds / 0.36; oncekiS = s;
@@ -401,8 +401,7 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
     araba.hiz = lerp(araba.hiz || 0, hiz, 1 - Math.exp(-dt * 6));
     const yat = clamp(araba.hiz - (araba.yavas = lerp(araba.yavas || 0, araba.hiz, 1 - Math.exp(-dt * 3))), -14, 14);
     araba.sasi.rotation.x = yat * 0.0042; araba.sasi.position.y = Math.sin(saat * 21) * 0.0035 + Math.sin(s * 0.9) * 0.008;
-    const dir = P > 5.04 && P < 5.7 ? Math.cos(pu * Math.PI) * -0.5 * yum(pu, 0, 0.06) * (1 - yum(pu, 0.94, 1)) : aci * -0.8;
-    for (const t of araba.teker) { t.a.rotation.x = -donus; if (t.on) t.d.rotation.y = -dir; }
+    for (const t of araba.teker) { t.a.rotation.x = -donus; if (t.on) t.d.rotation.y = teker; }
 
     // yol kıvrımı: durakta düz, giderken hafif döner
     const kv = 0.0016 * (Math.sin(s * 0.021) * yum(P, 0.55, 1) * (1 - yum(P, 1.75, 2)) + 0.8 * Math.sin((s - LAMBA) * 0.017) * yum(P, 3.95, 4.1) * (1 - yum(P, 4.7, 4.95)) - 0.75 * Math.sin((s - KEMER) * 0.03) * yum(P, 3.05, 3.25) * (1 - yum(P, 3.7, 3.9)));
@@ -453,10 +452,10 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
       ampul.instanceColor.needsUpdate = havuz.instanceColor.needsUpdate = hale.instanceColor.needsUpdate = true;
     }
     havuz.visible = hale.visible = P > 3.7 && P < 5; ampul.visible = P > 3.4 && P < 5.05;
-    const tamam = yum(P, 5.6, 5.64);
-    yuvaM.opacity = 0.26 + 0.1 * Math.sin(saat * 3) * (1 - tamam) + tamam * 0.32; izM.opacity = 1 - yum(P, 5.5, 5.62); for (const o of izler) o.visible = P > 4.6 && P < 5.63;
+    const tamam = yum(P, 5.43, 5.46);
+    yuvaM.opacity = 0.26 + 0.1 * Math.sin(saat * 3) * (1 - tamam) + tamam * 0.32; izM.opacity = 1 - yum(P, 5.36, 5.42); for (const o of izler) o.visible = P > 4.6 && P < 5.43;
     if (P > oncekiP) {
-      if (oncekiP < 5.61 && P >= 5.61 && P < 5.9) patlat(YX, 1.2, -YUVA, 0.8);
+      if (oncekiP < 5.44 && P >= 5.44 && P < 5.7) patlat(YX, 1.2, -YUVA, 0.8);
       if (oncekiP < 7.26 && P >= 7.26) patlat(3.2, 1.5, -(KAPI - 9), 1.35);
     }
     oncekiP = P;
@@ -497,7 +496,7 @@ export async function dunyaKur(canvas, { hafif = false, onCanvas } = {}) {
       var_ = true;
       const gi = 1 - yum(P, ...d.gir), ci = yum(P, ...d.cik), orta = (P - d.gir[1]) / (d.cik[0] - d.gir[1]);
       const t = tel.kok; t.scale.setScalar(olcek);
-      t.position.set(tx + lerp(1.4, 0, dik) * gi * gi, ty + (d.dy || 0) * dik * yuk - gi * yuk * 1.05 + ci * yuk * 1.2, -gi * 2);
+      t.position.set((d.yer ? lerp(gen * d.yer, 0, dik) : tx) + lerp(1.4, 0, dik) * gi * gi, ty + (d.dy || 0) * dik * yuk - gi * yuk * 1.05 + ci * yuk * 1.2, -gi * 2);
       t.rotation.set(fare.y * 0.09 + gi * 0.5 - ci * 0.35, lerp(-0.46, -0.2, dik) + clamp(orta, 0, 1) * 0.3 + fare.x * 0.16 - gi * 1.5 + ci * 0.7, lerp(0.035, 0, dik) - gi * 0.15);
       const u = tel.ekran.uniforms; u.a.value = E[d.a]; u.b.value = E[d.b]; u.g.value = yum(P, ...d.gecis); u.parla.value = 1.9 - ((P * 2.2) % 3);
       for (const [ad, x, y, z, r, bas, bit = 99] of d.kart) {
