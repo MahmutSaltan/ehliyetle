@@ -43,10 +43,10 @@
 <h2>Telefonundan çıkan bilgiler</h2>
 <div class="wrap"><table>
 <tr><th>Ne</th><th>Neden</th><th>Kiminle</th></tr>
-<tr><td>Yalnızca kullanım istatistiklerine izin verdiysen: uygulama kullanım olayları (ör. ders bitirme, deneme sınavı sonucu, çözdüğün soruların numarası ve doğru/yanlış bilgisi), seçtiğin ehliyet sınıfı, yaş aralığın, günlük hedefin, uygulamayı nereden duyduğun, kurs kodu, seri ve XP, Premium durumu, rastgele bir uygulama kimliği, cihaz modeli, iOS ve uygulama sürümü. Bu bilgiler uygulama kimliğine bağlı tutulur; adın, e-postan veya telefon numaran bunların arasında yoktur. İzin vermediysen hiçbiri gönderilmez.</td><td>Uygulamayı geliştirmek</td><td>Mixpanel (analitik, AB veri merkezi)</td></tr>
+<tr><td>Yalnızca kullanım istatistiklerine izin verdiysen: uygulama kullanım olayları (ör. açtığın ekranlar, bitirdiğin dersler, deneme sınavı ve park oyunu sonuçların, çözdüğün soruların numarası ve doğru/yanlış bilgisi, Premium ekranında seçtiğin paket), seçtiğin ehliyet sınıfı, yaş aralığın, günlük hedefin, sınavına kalan gün, günlük hatırlatmanın açık olup olmadığı ve saati, takip izni cevabın, uygulamayı nereden duyduğun, uygulamayı kaç gündür kullandığın, kurs kodu, seri ve XP, Premium durumu, rastgele bir uygulama kimliği, iOS ve uygulama sürümü. Bu bilgiler uygulama kimliğine bağlı tutulur; adın, e-postan veya telefon numaran bunların arasında yoktur. İzin vermediysen hiçbiri gönderilmez.</td><td>Uygulamayı geliştirmek</td><td>Mixpanel (analitik, AB veri merkezi)</td></tr>
 <tr><td>Kendi gönderdiğin hatalı soru bildirimi (soru numarası ve seçtiğin sebep). İstatistik izni vermediysen kimliksiz gider, verdiysen uygulama kimliğinle birlikte.</td><td>Hatalı soruları düzeltmek</td><td>Mixpanel (AB veri merkezi)</td></tr>
 <tr><td>Uygulama içi hata kayıtları (hata anındaki ekran, hata mesajı, sürüm); yalnızca kullanım istatistiklerine izin verdiysen</td><td>Hataları bulup düzeltmek</td><td>Mixpanel (AB veri merkezi)</td></tr>
-<tr><td>Kurs kodu girersen: kurs kodu, sıralamada görünecek adın, rastgele kullanıcı kimliği, haftalık ve toplam XP</td><td>Kurs içi sıralamayı göstermek</td><td>Supabase (veritabanı)</td></tr>
+<tr><td>Kurs kodu girersen: kurs kodu, sıralamada görünecek adın, rastgele kullanıcı kimliği, haftalık ve toplam XP, geçmiş haftaların sonuçları, kursa katılma ve son görülme tarihin, kurs kodu denemelerin, ad bildirimleri (yaptıkların ve senin adın için yapılanlar), kurstan çıkarıldıysan bunun kaydı</td><td>Kurs içi sıralamayı göstermek ve kötüye kullanımı önlemek</td><td>Supabase (veritabanı)</td></tr>
 <tr><td>Reklam gösterimi için cihaz ve bağlantı bilgisi; izin verirsen reklam kimliği (IDFA)</td><td>Ücretsiz sürümde reklam göstermek</td><td>Google AdMob</td></tr>
 <tr><td>Satın alma ve abonelik durumu</td><td>Premium'u açmak, geri yüklemek</td><td>Apple, RevenueCat</td></tr>
 </table></div>
@@ -59,16 +59,16 @@
 <p>Kişiselleştirilmiş reklam yalnızca iOS'un “Uygulamanın takip etmesine izin ver” sorusuna izin verirsen gösterilir. İzin vermezsen veya 18 yaşından küçük olduğunu belirttiysen yalnızca kişiselleştirilmemiş reklam gösterilir. Bu izni istediğin an iPhone Ayarları &gt; Gizlilik ve Güvenlik &gt; Takip bölümünden değiştirebilirsin. Avrupa Birliği, Avrupa Ekonomik Alanı veya Birleşik Krallık'taysan Google'ın onay formu ilk açılıştaki tanıtım ekranları bitince gösterilir; tercihini Ayarlar &gt; Reklam gizlilik seçenekleri bölümünden değiştirebilirsin. Ödüllü videolar yalnızca sen istersen açılır. Premium kullanıcılara reklam gösterilmez.</p>
 
 <h2>Bildirimler</h2>
-<p>Akşam hatırlatması telefonunda yerel olarak planlanır. Bildirim için sunucuya bilgi gönderilmez.</p>
+<p>Günlük hatırlatma telefonunda yerel olarak planlanır, bildirimi göndermek için sunucu kullanılmaz. Kullanım istatistiklerine izin verdiysen hatırlatmanın açık olup olmadığı ve saati istatistiklere eklenir.</p>
 
 <h2>Saklama süresi</h2>
-<p>Analitik ve çökme kayıtları en fazla 12 ay, kurs sıralaması kayıtları kurstan ayrılana ya da verilerini silene kadar tutulur. Uygulamayı 3 ay boyunca hiç açmazsan kurs sıralaması kaydın sunucudan kendiliğinden silinir; telefonundaki ilerlemen kalır.</p>
+<p>İstatistik ve hata kayıtları Mixpanel’de 2 yıl tutulur, sonra kendiliğinden silinir. İstatistik profilin sen verilerini silene kadar durur. Kurs sıralaması kayıtların kurstan ayrılana ya da verilerini silene kadar tutulur. Kurs kodu denemelerin 1 gün, kurstan çıkarıldıysan bunun kaydı en çok 3 ay sonra silinir. Uygulamayı 3 ay boyunca hiç açmazsan kurs sıralaması kaydın sunucudan kendiliğinden silinir; telefonundaki ilerlemen kalır.</p>
 
 <h2>Çocuklar</h2>
 <p>Ehliyetle uygulaması ehliyet adaylarına yöneliktir. 13 yaşından küçük çocuklara yönelik değildir ve bilerek onlardan bilgi toplamaz.</p>
 
 <h2>Verilerini silmek</h2>
-<p>Uygulamada Ayarlar &gt; Verilerimi sil adımı cihazındaki tüm verileri hemen siler. Aynı anda sunucudaki kurs sıralaması kaydın ve anonim kullanıcı kaydın (Supabase) ile istatistik profilin (Mixpanel) de silinir; internet yoksa bu adım uygulamanın sonraki açılışlarında tekrar denenir. Geçmiş istatistik olayları, telefonundaki kimlik silindiği için artık sana bağlanamaz ve saklama süresi sonunda silinir. Bunların da hemen silinmesini istersen, silmeden önce Ayarlar ekranının altındaki uygulama kimliğini not alıp <a href="mailto:destek@ehliyetle.com?subject=Veri%20silme%20talebi">destek@ehliyetle.com</a> adresine gönder. Kişisel veriler konusundaki diğer hakların için <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bak.</p>
+<p>Uygulamada Ayarlar &gt; Verilerimi sil adımı cihazındaki tüm verileri hemen siler. Aynı anda sunucudaki bütün kurs kayıtların ve anonim kullanıcı kaydın (Supabase) ile istatistik profilin (Mixpanel) de silinir; internet yoksa bu adım uygulamanın sonraki açılışlarında tekrar denenir. Geçmiş istatistik olayları, telefonundaki kimlik silindiği için artık sana bağlanamaz ve saklama süresi sonunda silinir. Bunların da hemen silinmesini istersen, silmeden önce Ayarlar ekranının altındaki uygulama kimliğini not alıp <a href="mailto:destek@ehliyetle.com?subject=Veri%20silme%20talebi">destek@ehliyetle.com</a> adresine gönder. Kişisel veriler konusundaki diğer hakların için <a href="kvkk.html">KVKK Aydınlatma Metni</a>'ne bak.</p>
 
 <h2>Değişiklikler</h2>
 <p>Bu politika değişirse yürürlük tarihini güncelleriz. Önemli değişiklikleri uygulama içinde de duyururuz.</p>
