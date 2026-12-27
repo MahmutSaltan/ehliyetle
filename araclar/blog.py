@@ -10,7 +10,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://ehliyetle.com/'
 AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
 # Elle yazılan sayfalar ve son değiştikleri gün: site haritası için
-SAYFALAR = {'': '2026-12-27', 'kurslar.html': '2026-12-27', 'destek.html': '2026-12-27', 'gizlilik.html': '2026-12-27', 'kvkk.html': '2026-12-27', 'acik-riza.html': '2026-12-27', 'kosullar.html': '2026-12-27'}
+SAYFALAR = {'': '2026-12-27', **{'ehliyet-sinav-sorulari/' + s: '2026-12-27' for s in ('', 'trafik-ve-cevre-bilgisi.html', 'ilk-yardim.html', 'arac-teknigi.html', 'trafik-adabi.html')}, 'kurslar.html': '2026-12-27', 'destek.html': '2026-12-27', 'gizlilik.html': '2026-12-27', 'kvkk.html': '2026-12-27', 'acik-riza.html': '2026-12-27', 'kosullar.html': '2026-12-27'}
 KURUM = {'@type': 'Organization', '@id': SITE + '#kurum', 'name': 'Ehliyetle', 'url': SITE, 'logo': {'@type': 'ImageObject', 'url': SITE + 'assets/img/ikon-180.png', 'width': 180, 'height': 180}}
 
 
@@ -33,7 +33,13 @@ def kirinti(*p):
     return {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': a, 'item': SITE + u} for i, (a, u) in enumerate(p)]}
 
 
-def bas(baslik, aciklama, yol, resim, resim_alt, ek, simdi, tur='article'):
+def bas(baslik, aciklama, yol, resim, resim_alt, ek, simdi, tur='article', bolum='blog'):
+    # bolum: sayfanın klasörü; menüdeki kendi bağlantısı "./" olur, css ve js dosyası da oradan seçilir
+    blog = bolum == 'blog'
+    ek_css = '' if blog else '<link rel="stylesheet" href="../assets/sorular.css">'
+    ek_js = 'blog' if blog else 'sorular'
+    m_soru = '<a href="../ehliyet-sinav-sorulari/">' if blog else f'<a aria-current="{simdi}" href="./">'
+    m_blog = f'<a aria-current="{simdi}" href="./">' if blog else '<a href="../blog/">'
     return f'''<!doctype html>
 <html lang="tr">
 <head>
@@ -50,19 +56,20 @@ def bas(baslik, aciklama, yol, resim, resim_alt, ek, simdi, tur='article'):
 {ek}
 <link rel="icon" href="../assets/img/koni.svg" type="image/svg+xml"><link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="../assets/img/ikon-180.png">
 <link rel="preload" href="../assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/blog.css">
-<script type="module" src="../assets/js/blog.js"></script>
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../assets/blog.css">{ek_css}
+<script type="module" src="../assets/js/{ek_js}.js"></script>
 </head>
-<body class="metin blog">
+<body class="metin {bolum}">
 <a class="atla" href="#icerik">İçeriğe geç</a>
 <header class="ust ic-sayfa" id="ust">
   <a class="marka" href="../" aria-label="Ehliyetle ana sayfa"><img src="../assets/img/koni.svg" alt="" width="30" height="33">ehliyetle</a>
   <button class="ac" id="ac" aria-expanded="false" aria-controls="menu" aria-label="Menü"><i></i><i></i></button>
   <nav id="menu" aria-label="Ana menü">
     <a href="../#dersler">Uygulama</a>
+    {m_soru}Soru çöz</a>
     <a href="../kurslar.html">Sürücü kursları</a>
-    <a aria-current="{simdi}" href="./">Blog</a>
-    <a href="../#sss">Sorular</a>
+    {m_blog}Blog</a>
+    <a href="../#sss">SSS</a>
     <a href="../destek.html">Destek</a>
     <div class="yasal">
       <button aria-expanded="false" aria-controls="yasal">Yasal <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
@@ -183,13 +190,18 @@ def liste(hepsi):
 ''' + ALT
 
 
-hepsi = sorted((oku(p) for p in (R / 'araclar/blog').glob('*.html')), key=lambda y: int(y['sira']))
-(R / 'blog').mkdir(exist_ok=True)
-for y in hepsi:
-    assert len(y['baslik']) <= 50 and 110 <= len(y['aciklama']) <= 160, (y['ad'], len(y['baslik']), len(y['aciklama']))
-    (R / y['yol']).write_text(yazi(y, hepsi))
-(R / 'blog/index.html').write_text(liste(hepsi))
-son = max((y['guncel'] for y in hepsi), default='')
-harita = [*SAYFALAR.items(), ('blog/', son), *((y['yol'], y['guncel']) for y in hepsi)]
-(R / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{t}</lastmod></url>\n' for u, t in harita) + '</urlset>\n')
-print(len(hepsi), 'yazı,', len(harita), 'adres')
+def uret():
+    hepsi = sorted((oku(p) for p in (R / 'araclar/blog').glob('*.html')), key=lambda y: int(y['sira']))
+    (R / 'blog').mkdir(exist_ok=True)
+    for y in hepsi:
+        assert len(y['baslik']) <= 50 and 110 <= len(y['aciklama']) <= 160, (y['ad'], len(y['baslik']), len(y['aciklama']))
+        (R / y['yol']).write_text(yazi(y, hepsi))
+    (R / 'blog/index.html').write_text(liste(hepsi))
+    son = max((y['guncel'] for y in hepsi), default='')
+    harita = [*SAYFALAR.items(), ('blog/', son), *((y['yol'], y['guncel']) for y in hepsi)]
+    (R / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{t}</lastmod></url>\n' for u, t in harita) + '</urlset>\n')
+    print(len(hepsi), 'yazı,', len(harita), 'adres')
+
+
+if __name__ == '__main__':
+    uret()
