@@ -1,0 +1,14 @@
+{
+  "name": "ehliyetle-site-araclari",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "model": "node pisir.mjs ../assets/model",
+    "three": "esbuild three-entry.js --bundle --format=esm --minify --target=es2022 --legal-comments=inline --outfile=../assets/js/three.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.187.0",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}
