@@ -4,7 +4,15 @@ import './menu.js';
 const $ = (id) => document.getElementById(id), kok = document.documentElement;
 const sikis = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const yolculuk = $('yolculuk'), duraklar = [...yolculuk.children], N = duraklar.length;
-const uc = kok.classList.contains('uc'); if (uc) kok.classList.add('hareket');
+// Ekran kartı olmayan yerde (eski bilgisayar, Google'ın sayfayı deneyen robotu) 3B yol işlemciyle çizilir ve sayfayı
+// kilitler; orada düz sayfa kalır. Tuval burada açılır, dunya.js aynı tuvali kullanır.
+const kartVar = () => {
+  const gl = $('sahne').getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  const b = gl?.getExtension('WEBGL_debug_renderer_info');
+  return !!gl && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(b ? b.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+};
+const uc = kok.classList.contains('uc') && kartVar();
+kok.className = uc ? 'uc hareket' : 'duz';
 
 // ---------------------------------------------------------------- ilerleme çubuğu
 const rota = $('rota'), liste = rota.querySelector('ol');
