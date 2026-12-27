@@ -27,6 +27,7 @@ a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;paddi
 .marka img{width:30px;height:33px;margin-top:-4px}
 .ust nav{display:flex;align-items:center;gap:4px;font:600 15px/1 var(--sora);letter-spacing:-.01em}
 .ust nav>a,.yasal>button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:12px;text-decoration:none;transition:background .2s}
+.ust nav>a{white-space:nowrap}@media(min-width:821px) and (max-width:960px){.ust nav>a,.yasal>button{padding-inline:10px}}
 .ust nav>a:hover,.yasal>button:hover{background:rgba(255,255,255,.14)}.ust.dolu nav>a:hover,.ust.dolu .yasal>button:hover{background:var(--kagit)}
 .ust nav>a[aria-current]{color:#ffd970}.ust.dolu nav>a[aria-current]{color:var(--canli)}
 .yasal{position:relative}.yasal>button svg{width:11px;transition:transform .25s}.yasal>button[aria-expanded=true] svg{transform:rotate(180deg)}
