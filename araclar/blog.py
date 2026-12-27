@@ -10,7 +10,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://ehliyetle.com/'
 AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
 # Elle yazılan sayfalar ve son değiştikleri gün: site haritası için
-SAYFALAR = {'': '2026-12-27', 'kurslar.html': '2026-12-27', 'destek.html': '2026-12-27', 'gizlilik.html': '2026-12-25', 'kvkk.html': '2026-12-25', 'acik-riza.html': '2026-12-25', 'kosullar.html': '2026-12-25'}
+SAYFALAR = {'': '2026-12-27', 'kurslar.html': '2026-12-27', 'destek.html': '2026-12-27', 'gizlilik.html': '2026-12-27', 'kvkk.html': '2026-12-27', 'acik-riza.html': '2026-12-27', 'kosullar.html': '2026-12-27'}
 KURUM = {'@type': 'Organization', '@id': SITE + '#kurum', 'name': 'Ehliyetle', 'url': SITE, 'logo': {'@type': 'ImageObject', 'url': SITE + 'assets/img/ikon-180.png', 'width': 180, 'height': 180}}
 
 
